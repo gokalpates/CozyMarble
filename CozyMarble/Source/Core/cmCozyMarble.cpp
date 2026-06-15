@@ -11,8 +11,6 @@ namespace cm
         public:
             CozyMarble(gce::Services& services) : gce::Application(services), m_GameServices(services)
             {
-                SetRenderer(std::make_unique<gce::DefaultRenderer>(services));
-
                 m_GameServices.Initialize();
             }
 
@@ -26,6 +24,11 @@ namespace cm
     };
 
 }  // namespace cm
+
+void ConfigureCoreServices(gce::ServiceConfiguration& configuration)
+{
+    configuration.m_CoreServiceCommandLineParsing = true;
+}
 
 std::unique_ptr<gce::Application> CreateClientApplication(gce::Services& services)
 {
