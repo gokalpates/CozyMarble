@@ -1,0 +1,27 @@
+# .clang-format
+
+# Base style
+BasedOnStyle: Google
+
+# Indentation settings
+IndentWidth: 4
+TabWidth: 4  
+UseTab: Never 
+
+# Language
+Language: Cpp
+
+# Settings
+ColumnLimit: 128
+NamespaceIndentation: All
+BreakBeforeBraces : Allman
+IndentAccessModifiers: true
+AllowShortBlocksOnASingleLine: false
+AllowShortCaseLabelsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: false
+AllowShortLoopsOnASingleLine: false
+AlignEscapedNewlinesLeft : true
+AllowAllParametersOfDeclarationOnNextLine: false
+BinPackParameters: false
+SortIncludes: false

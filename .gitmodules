@@ -1,0 +1,6 @@
+[submodule "CozyMarble/ThirdParty/GCE"]
+	path = CozyMarble/ThirdParty/GCE
+	url = https://github.com/gokalpates/GCE.git
+[submodule "CozyMarble/ThirdParty/JoltPhysics"]
+	path = CozyMarble/ThirdParty/JoltPhysics
+	url = https://github.com/jrouwe/JoltPhysics.git

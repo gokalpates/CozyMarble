@@ -1,0 +1,42 @@
+set(BUILD_SHARED_LIBS OFF)
+
+if (MSVC)
+	set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
+	set(USE_STATIC_MSVC_RUNTIME_LIBRARY OFF) #Jolt is using its own flags to control this.
+endif()
+
+add_executable(CozyMarble
+ "Include/Core/cmGameServices.h"
+ "Include/Physics/cmPhysicsService.h"
+ "Include/Physics/cmObjectLayers.h"
+ "Include/Physics/cmObjectLayerPairFilter.h"
+ "Include/Physics/cmBroadPhaseLayers.h"
+ "Include/Physics/cmBroadPhaseLayerInterface.h"
+
+ "Source/Core/cmCozyMarble.cpp"
+ "Source/Core/cmGameServices.cpp"
+ "Source/Physics/cmPhysicsService.cpp"
+)
+
+target_include_directories(CozyMarble PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/Include")
+
+add_subdirectory("ThirdParty/GCE")
+target_link_libraries(CozyMarble PRIVATE Engine)
+
+# Configure Jolt.
+if (CMAKE_BUILD_TYPE STREQUAL "Debug")
+    set(USE_ASSERTS ON CACHE BOOL "" FORCE)
+    set(GENERATE_DEBUG_SYMBOLS ON CACHE BOOL "" FORCE)
+    set(PROFILER_IN_DEBUG_AND_RELEASE ON CACHE BOOL "" FORCE)
+    message("CozyMarble: Configuring Jolt for debug build.")
+else()
+    set(USE_ASSERTS OFF CACHE BOOL "" FORCE)
+    set(GENERATE_DEBUG_SYMBOLS OFF CACHE BOOL "" FORCE)
+    set(PROFILER_IN_DEBUG_AND_RELEASE OFF CACHE BOOL "" FORCE)
+    message("CozyMarble: Configuring Jolt for release build.")
+endif()
+
+set(DOUBLE_PRECISION ON CACHE BOOL "" FORCE)
+
+add_subdirectory("ThirdParty/JoltPhysics/Build")
+target_link_libraries(CozyMarble PRIVATE Jolt)
