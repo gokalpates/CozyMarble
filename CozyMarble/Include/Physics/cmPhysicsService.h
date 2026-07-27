@@ -12,7 +12,9 @@
 #include "Physics/cmBroadPhaseLayerInterface.h"
 #include "Physics/cmObjectVsBroadPhaseLayerFilter.h"
 #include "Physics/cmObjectLayerPairFilter.h"
-
+#include "Physics/cmBodyActivationListener.h"
+#include "Physics/cmContactListener.h"
+        
 namespace cm
 {
     class PhysicsService
@@ -34,5 +36,7 @@ namespace cm
             BroadPhaseLayerInterface m_BroadPhaseLayerInterface;
             ObjectVsBroadPhaseLayerFilter m_ObjectVsBroadPhaseLayerFilter;
             ObjectLayerPairFilter m_ObjectLayerPairFilter;
+            BodyActivationListener m_BodyActivationListener;
+            ContactListener m_ContactListener;
     };
 }  // namespace cm

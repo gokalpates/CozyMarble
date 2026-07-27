@@ -41,8 +41,6 @@ namespace cm
         };
 #endif  // JPH_ENABLE_ASSERTS
 
-        constexpr uint32_t EightMegaBytes = 8 * 1024 * 1024;
-
     }  // namespace anonymous
 
     PhysicsService::PhysicsService(gce::Services& services) : m_LoggerService(services.GetLoggerService())
@@ -60,7 +58,8 @@ namespace cm
         JPH::Factory::sInstance = new JPH::Factory();
         JPH::RegisterTypes();
 
-        m_TemporaryAllocator = std::make_unique<JPH::TempAllocatorImplWithMallocFallback>(EightMegaBytes);
+        constexpr uint32_t eightMegaBytes = 8 * 1024 * 1024;
+        m_TemporaryAllocator = std::make_unique<JPH::TempAllocatorImplWithMallocFallback>(eightMegaBytes);
         m_JobSystem = std::make_unique<JPH::JobSystemThreadPool>(JPH::cMaxPhysicsJobs, JPH::cMaxPhysicsBarriers,
                                                                   std::thread::hardware_concurrency() - 1);
 
@@ -71,6 +70,9 @@ namespace cm
 
         m_PhysicsSystem = std::make_unique<JPH::PhysicsSystem>();
         m_PhysicsSystem->Init(maxBodies, numBodyMutexes, maxBodyPairs, maxContactConstraints, m_BroadPhaseLayerInterface, m_ObjectVsBroadPhaseLayerFilter, m_ObjectLayerPairFilter);
+
+        m_PhysicsSystem->SetBodyActivationListener(&m_BodyActivationListener);
+        m_PhysicsSystem->SetContactListener(&m_ContactListener);
     }
     void PhysicsService::Shutdown()
     {
