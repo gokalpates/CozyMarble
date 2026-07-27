@@ -7,7 +7,7 @@
 
 namespace cm
 {
-    class ObjectLayersPairFilter final : public JPH::ObjectLayerPairFilter
+    class ObjectLayerPairFilter final : public JPH::ObjectLayerPairFilter
     {
         public:
             virtual bool ShouldCollide(JPH::ObjectLayer object0, JPH::ObjectLayer object1) const override
