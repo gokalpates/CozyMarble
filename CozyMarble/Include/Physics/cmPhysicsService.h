@@ -2,6 +2,8 @@
 
 #include <Core/gceServices.h>
 
+#include "cmBroadPhaseLayerInterface.h"
+
 namespace cm
 {
     class PhysicsService
@@ -15,5 +17,7 @@ namespace cm
 
         private:
             gce::LoggerService& m_LoggerService;
+
+            BroadPhaseLayerInterface m_BroadPhaseLayerInterface;
     };
 }  // namespace cm
