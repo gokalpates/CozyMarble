@@ -2,17 +2,8 @@
 
 #include <cstdarg>
 
-#include <Jolt/Jolt.h>
 #include <Jolt/RegisterTypes.h>
 #include <Jolt/Core/Factory.h>
-#include <Jolt/Core/TempAllocator.h>
-#include <Jolt/Core/JobSystemThreadPool.h>
-#include <Jolt/Physics/PhysicsSettings.h>
-#include <Jolt/Physics/PhysicsSystem.h>
-#include <Jolt/Physics/Collision/Shape/BoxShape.h>
-#include <Jolt/Physics/Collision/Shape/SphereShape.h>
-#include <Jolt/Physics/Body/BodyCreationSettings.h>
-#include <Jolt/Physics/Body/BodyActivationListener.h>
 
 namespace cm
 {
@@ -50,7 +41,9 @@ namespace cm
         };
 #endif  // JPH_ENABLE_ASSERTS
 
-    }  // namespace
+        constexpr uint32_t EightMegaBytes = 8 * 1024 * 1024;
+
+    }  // namespace anonymous
 
     PhysicsService::PhysicsService(gce::Services& services) : m_LoggerService(services.GetLoggerService())
     {
@@ -67,16 +60,17 @@ namespace cm
         JPH::Factory::sInstance = new JPH::Factory();
         JPH::RegisterTypes();
 
-        constexpr uint32_t eightMegaBytes = 8 * 1024 * 1024;
-        JPH::TempAllocatorImplWithMallocFallback temporaryAllocator(eightMegaBytes);
-
-        JPH::JobSystemThreadPool jobSystem(JPH::cMaxPhysicsJobs, JPH::cMaxPhysicsBarriers,
-                                           std::thread::hardware_concurrency() - 1);
+        m_TemporaryAllocator = std::make_unique<JPH::TempAllocatorImplWithMallocFallback>(EightMegaBytes);
+        m_JobSystem = std::make_unique<JPH::JobSystemThreadPool>(JPH::cMaxPhysicsJobs, JPH::cMaxPhysicsBarriers,
+                                                                  std::thread::hardware_concurrency() - 1);
 
         constexpr uint32_t maxBodies = 65536;
         constexpr uint32_t numBodyMutexes = 0;
         constexpr uint32_t maxBodyPairs = 65536;
         constexpr uint32_t maxContactConstraints = 10240;
+
+        m_PhysicsSystem = std::make_unique<JPH::PhysicsSystem>();
+        m_PhysicsSystem->Init(maxBodies, numBodyMutexes, maxBodyPairs, maxContactConstraints, m_BroadPhaseLayerInterface, m_ObjectVsBroadPhaseLayerFilter, m_ObjectLayerPairFilter);
     }
     void PhysicsService::Shutdown()
     {
