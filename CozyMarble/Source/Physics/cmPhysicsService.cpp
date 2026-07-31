@@ -74,6 +74,7 @@ namespace cm
         m_PhysicsSystem->SetBodyActivationListener(&m_BodyActivationListener);
         m_PhysicsSystem->SetContactListener(&m_ContactListener);
     }
+    
     void PhysicsService::Shutdown()
     {
     }
