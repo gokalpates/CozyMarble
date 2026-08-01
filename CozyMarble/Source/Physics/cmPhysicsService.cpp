@@ -75,7 +75,6 @@ namespace cm
 
         m_PhysicsSystem->SetBodyActivationListener(&m_BodyActivationListener);
         m_PhysicsSystem->SetContactListener(&m_ContactListener);
-
         m_PhysicsDebugRenderer = std::make_unique<PhysicsDebugRenderer>(m_DebugDrawService);
 
         m_LoggerService.Info("Physics service has initialized.");
@@ -95,6 +94,12 @@ namespace cm
         {
             m_PhysicsDebugRenderer->SetCameraPos(JPH::RVec3(cameraPosition.x, cameraPosition.y, cameraPosition.z));
         }
+    }
+
+    void PhysicsService::UpdatePhysics(double deltaTimeInSeconds)
+    {
+        constexpr int cCollisionSteps = 1;
+        m_PhysicsSystem->Update(static_cast<float>(deltaTimeInSeconds), cCollisionSteps, m_TemporaryAllocator.get(), m_JobSystem.get());
     }
 
 }  // namespace cm

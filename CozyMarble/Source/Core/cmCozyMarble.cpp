@@ -52,7 +52,7 @@ namespace cm
                 AddSystem(std::make_unique<gce::EditorGizmo>(m_CoreServices), runInIdle);
                 AddSystem(std::make_unique<gce::EditorStatisticsPanel>(m_CoreServices), runInIdle);
                 
-                AddSystem(std::make_unique<PhysicsSystem>(m_CoreServices), runInBoth);
+                AddSystem(std::make_unique<PhysicsSystem>(m_CoreServices, m_GameServices), runInBoth);
                 AddSystem(std::make_unique<gce::TransformSystem>(m_CoreServices), runInBoth);
                 AddSystem(std::make_unique<gce::ViewRelativeTransformSystem>(m_CoreServices), runInBoth);
                 AddSystem(std::make_unique<gce::SimulationExitSystem>(m_CoreServices), runInRunning);

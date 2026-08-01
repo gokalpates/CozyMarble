@@ -15,4 +15,9 @@ namespace cm
     {
         m_PhysicsService.Shutdown();
     }
+
+    PhysicsService& GameServices::GetPhysicsService()
+    {
+        return m_PhysicsService;
+    }
 }  // namespace cm

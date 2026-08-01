@@ -15,6 +15,7 @@ namespace cm
             void Initialize();
             void Shutdown();
 
+            PhysicsService& GetPhysicsService();
         private:
             PhysicsService m_PhysicsService;
     };
