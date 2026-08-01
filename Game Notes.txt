@@ -3,3 +3,4 @@ TODO for game:
 - Add custom renderer for client.
 - Add text rendering. (Harfbuzz + FreeType)
 - Disable RTTI for all projects.
+- Refactor debug renderer and use batch rendering, (future implemented) text rendering etc.

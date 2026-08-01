@@ -27,6 +27,8 @@ namespace cm
             void Initialize();
             void Shutdown();
 
+            void UpdateCameraPosition(const glm::dvec3& cameraPosition);
+
         private:
             gce::LoggerService& m_LoggerService;
             gce::DebugDrawService& m_DebugDrawService;
