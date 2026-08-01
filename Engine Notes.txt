@@ -2,3 +2,4 @@ TODO for GCE:
 
 - While loading default resources, check the return values of the load functions and log any errors. This will help identify issues with missing or corrupted resources.
 - There is a blank line in gceDefaultResourceLoaderSystem.cpp that should be removed for cleaner code. (line 22)
+- Remove word "system" from EditorCameraSystem.
