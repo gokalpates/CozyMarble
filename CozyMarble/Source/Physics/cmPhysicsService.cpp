@@ -41,9 +41,10 @@ namespace cm
         };
 #endif  // JPH_ENABLE_ASSERTS
 
-    }  // namespace anonymous
+    }  // namespace
 
-    PhysicsService::PhysicsService(gce::Services& services) : m_LoggerService(services.GetLoggerService())
+    PhysicsService::PhysicsService(gce::Services& services)
+        : m_LoggerService(services.GetLoggerService()), m_DebugDrawService(services.GetDebugDrawService())
     {
     }
 
@@ -61,7 +62,7 @@ namespace cm
         constexpr uint32_t eightMegaBytes = 8 * 1024 * 1024;
         m_TemporaryAllocator = std::make_unique<JPH::TempAllocatorImplWithMallocFallback>(eightMegaBytes);
         m_JobSystem = std::make_unique<JPH::JobSystemThreadPool>(JPH::cMaxPhysicsJobs, JPH::cMaxPhysicsBarriers,
-                                                                  std::thread::hardware_concurrency() - 1);
+                                                                 std::thread::hardware_concurrency() - 1);
 
         constexpr uint32_t maxBodies = 65536;
         constexpr uint32_t numBodyMutexes = 0;
@@ -69,13 +70,19 @@ namespace cm
         constexpr uint32_t maxContactConstraints = 10240;
 
         m_PhysicsSystem = std::make_unique<JPH::PhysicsSystem>();
-        m_PhysicsSystem->Init(maxBodies, numBodyMutexes, maxBodyPairs, maxContactConstraints, m_BroadPhaseLayerInterface, m_ObjectVsBroadPhaseLayerFilter, m_ObjectLayerPairFilter);
+        m_PhysicsSystem->Init(maxBodies, numBodyMutexes, maxBodyPairs, maxContactConstraints, m_BroadPhaseLayerInterface,
+                              m_ObjectVsBroadPhaseLayerFilter, m_ObjectLayerPairFilter);
 
         m_PhysicsSystem->SetBodyActivationListener(&m_BodyActivationListener);
         m_PhysicsSystem->SetContactListener(&m_ContactListener);
+
+        m_PhysicsDebugRenderer = std::make_unique<PhysicsDebugRenderer>(m_DebugDrawService);
+
+        m_LoggerService.Info("Physics service has initialized.");
     }
-    
+
     void PhysicsService::Shutdown()
     {
+        m_LoggerService.Info("Physics service has shutdown.");
     }
 }  // namespace cm

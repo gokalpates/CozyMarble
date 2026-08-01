@@ -12,6 +12,10 @@ add_executable(CozyMarble
  "Include/Physics/cmObjectLayerPairFilter.h"
  "Include/Physics/cmBroadPhaseLayers.h"
  "Include/Physics/cmBroadPhaseLayerInterface.h"
+ "Include/Physics/cmContactListener.h"
+ "Include/Physics/cmBodyActivationListener.h"
+ "Include/Physics/cmObjectVsBroadPhaseLayerFilter.h"
+ "Include/Physics/cmPhysicsDebugRenderer.h"
  "Include/System/cmPhysicsSystem.h"
 
  "Source/Core/cmCozyMarble.cpp"
@@ -30,11 +34,13 @@ if (CMAKE_BUILD_TYPE STREQUAL "Debug")
     set(USE_ASSERTS ON CACHE BOOL "" FORCE)
     set(GENERATE_DEBUG_SYMBOLS ON CACHE BOOL "" FORCE)
     set(PROFILER_IN_DEBUG_AND_RELEASE ON CACHE BOOL "" FORCE)
+    set(CPP_RTTI_ENABLED ON CACHE BOOL "" FORCE)
     message("CozyMarble: Configuring Jolt for debug build.")
 else()
     set(USE_ASSERTS OFF CACHE BOOL "" FORCE)
     set(GENERATE_DEBUG_SYMBOLS OFF CACHE BOOL "" FORCE)
     set(PROFILER_IN_DEBUG_AND_RELEASE OFF CACHE BOOL "" FORCE)
+    set(CPP_RTTI_ENABLED ON CACHE BOOL "" FORCE)
     message("CozyMarble: Configuring Jolt for release build.")
 endif()
 

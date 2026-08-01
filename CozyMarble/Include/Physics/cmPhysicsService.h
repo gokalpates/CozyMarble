@@ -14,7 +14,8 @@
 #include "Physics/cmObjectLayerPairFilter.h"
 #include "Physics/cmBodyActivationListener.h"
 #include "Physics/cmContactListener.h"
-        
+#include "Physics/cmPhysicsDebugRenderer.h"        
+
 namespace cm
 {
     class PhysicsService
@@ -28,10 +29,12 @@ namespace cm
 
         private:
             gce::LoggerService& m_LoggerService;
+            gce::DebugDrawService& m_DebugDrawService;
 
             std::unique_ptr<JPH::TempAllocatorImplWithMallocFallback> m_TemporaryAllocator;
             std::unique_ptr<JPH::JobSystemThreadPool> m_JobSystem;
             std::unique_ptr<JPH::PhysicsSystem> m_PhysicsSystem;
+            std::unique_ptr<PhysicsDebugRenderer> m_PhysicsDebugRenderer;
 
             BroadPhaseLayerInterface m_BroadPhaseLayerInterface;
             ObjectVsBroadPhaseLayerFilter m_ObjectVsBroadPhaseLayerFilter;

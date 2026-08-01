@@ -1,10 +1,5 @@
 TODO for game:
 
-- Add Jolt trace function.
 - Add custom renderer for client.
 - Add text rendering. (Harfbuzz + FreeType)
-
-Currently working on:
-
-- Add physics service.
-- Add Jolt physics library to project.
+- Disable RTTI for all projects.
