@@ -22,7 +22,8 @@ namespace cm
         auto* activeCamera = m_CameraService.GetActiveCamera();
         m_PhysicsService.UpdateCameraPosition(activeCamera->GetCameraPosition());
 
-        
+        auto deltaTimeInSeconds = m_StatisticsService.GetDeltaTimeAsSeconds();
+        m_PhysicsService.Step(deltaTimeInSeconds);
     }
 
     void PhysicsSystem::Shutdown()

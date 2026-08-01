@@ -82,6 +82,10 @@ namespace cm
 
     void PhysicsService::Shutdown()
     {
+        JPH::UnregisterTypes();
+        delete JPH::Factory::sInstance;
+        JPH::Factory::sInstance = nullptr;
+
         m_LoggerService.Info("Physics service has shutdown.");
     }
 
@@ -96,7 +100,7 @@ namespace cm
         }
     }
 
-    void PhysicsService::UpdatePhysics(double deltaTimeInSeconds)
+    void PhysicsService::Step(double deltaTimeInSeconds)
     {
         constexpr int cCollisionSteps = 1;
         m_PhysicsSystem->Update(static_cast<float>(deltaTimeInSeconds), cCollisionSteps, m_TemporaryAllocator.get(), m_JobSystem.get());
