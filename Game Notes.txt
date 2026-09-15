@@ -4,3 +4,46 @@ TODO for game:
 - Add text rendering. (Harfbuzz + FreeType)
 - Disable RTTI for all projects.
 - Refactor debug renderer and use batch rendering, (future implemented) text rendering etc.
+
+Physics - cleanup (fix before building anything on top):
+
+- PhysicsService::GetPhysicsSystem() is declared (cmPhysicsService.h) but never defined. Nothing calls it
+  yet, so it silently compiles, but it's also the only planned accessor to the JPH::PhysicsSystem/BodyInterface,
+  which is required to create any body at all. Either define it, or replace it with a narrower
+  GetBodyInterface()-style accessor (see roadmap below).
+- PhysicsService::Shutdown() calls JPH::UnregisterTypes() and deletes JPH::Factory::sInstance immediately,
+  but m_PhysicsSystem/m_JobSystem/m_TemporaryAllocator/m_PhysicsDebugRenderer are unique_ptr members that only
+  get destroyed later, when PhysicsService itself is destructed. The physics world (and any bodies/shapes it
+  holds) currently outlives the Factory/RTTI registration it depends on. Harmless today (zero bodies exist),
+  but will be a use-after-free once shapes/bodies are created. Fix: explicitly reset() those four unique_ptrs
+  at the top of Shutdown(), before UnregisterTypes()/deleting the factory.
+- The Jolt debug renderer (PhysicsDebugRenderer) is fully wired up (camera position updated every frame in
+  PhysicsSystem::Update()) but nothing ever calls m_PhysicsSystem->DrawBodies(...) (or DrawConstraints), so no
+  debug shapes actually render yet. Add that call, gated behind a toggle (follow GCE's StateService pattern
+  used elsewhere) rather than always-on.
+- Decide (not yet decided) whether cm::PhysicsSystem should step the simulation in Idle (editor) state at all.
+  It's currently registered runInBoth, meaning placed objects would fall/drift while just editing a level in
+  the editor. Likely want: step normally in Running, and in Idle either skip Step() or step with zero gravity.
+
+Physics - roadmap to "basic physics" (marble rolling on static geometry, end to end):
+
+1. Do the cleanup items above first (accessor, shutdown order, DrawBodies call, Idle/Running stepping policy).
+2. Add a RigidbodyComponent (ECS component, mirrors GCE's Scene/Component pattern): holds a JPH::BodyID, a
+   shape description (sphere for marbles, box/mesh for static level geometry), a motion type
+   (Static/Dynamic), and the object layer. Register a ComponentSerializer for it so it round-trips through
+   .scene JSON like the engine's own components do.
+3. Add body lifecycle management in PhysicsService: CreateBody(shape, transform, motionType, layer) -> BodyID
+   and DestroyBody(BodyID), using BodyInterface::CreateBody/AddBody/RemoveBody/DestroyBody. Drive this off
+   RigidbodyComponent construction/destruction (EnTT on_construct/on_destroy signals) rather than wiring each
+   call site by hand.
+4. Add a sync system: after PhysicsService::Step(), for every entity with a dynamic RigidbodyComponent, read
+   back position/rotation via BodyInterface::GetPositionAndRotation and write it into TransformComponent,
+   then mark it dirty via Scene::SetEntityTransformDirty so TransformSystem actually propagates it (writing
+   m_GlobalTransform directly does not propagate - see root CLAUDE.md).
+5. Minimal test content to prove the pipeline end to end: one static box/plane body (the "table") plus one
+   dynamic sphere body (a marble stand-in). Gravity should pull the sphere down, it should collide with the
+   static box, and it should be visible via DrawBodies (or, once available, via a regular transform-driven
+   mesh). Place these via the editor once step 2's component + serializer exist, rather than hardcoding them.
+6. Only after step 5 works end to end: implement BodyActivationListener/ContactListener beyond their current
+   stubs. This is where "marble reached objective" / "marble touched machine trigger" detection will
+   eventually live - premature before the basic loop above is proven.
