@@ -1,0 +1,69 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+CozyMarble is a game (marbles pushed from a start point to an objective by player-placed machines) built as a single client application on top of **GCE**, a custom C++20 Vulkan engine that lives as a git submodule at `CozyMarble/ThirdParty/GCE` (its own `CLAUDE.md` documents the engine itself — read it when working on engine internals rather than the game layer). Physics uses **JoltPhysics**, also a submodule, at `CozyMarble/ThirdParty/JoltPhysics`.
+
+Gameplay (marbles, machines, objectives) is not implemented yet — current work is the foundational architecture, principally the physics integration layer under `CozyMarble/{Include,Source}/Physics`.
+
+## Build
+
+```
+git submodule update --init --recursive   # first checkout only
+cmake --preset linux-x64-debug
+cmake --build Output/Build/linux-x64-debug
+```
+
+Other presets: `linux-x64-release`, `windows-x64-debug`, `windows-x64-release` (Linux: Ninja + GCC; Windows: Ninja + MSVC). `CMAKE_BUILD_TYPE` drives GCE's own required-build-type check (see GCE's `CLAUDE.md`) and, in `CozyMarble/CMakeLists.txt`, toggles Jolt's `USE_ASSERTS`/`GENERATE_DEBUG_SYMBOLS`/`PROFILER_IN_DEBUG_AND_RELEASE` cache variables.
+
+New source/header files must be added explicitly to the `add_executable(CozyMarble ...)` file list in `CozyMarble/CMakeLists.txt` — there's no globbing, same convention as the engine's own `CMakeLists.txt`.
+
+There is no test suite in this repository currently.
+
+### Running
+
+The binary needs a project directory passed via `--path` (GCE's `m_ProjectDirectory` sandbox boundary — see GCE's `CLAUDE.md`), resolved relative to its working directory. `.vscode/launch.json` runs it as:
+
+```
+Output/Build/linux-x64-debug/CozyMarble/CozyMarble --path <repo>/CozyMarble/Resource/
+```
+with cwd set to `Output/Build/linux-x64-debug/CozyMarble/`. `CozyMarble/Resource/` is gitignored (per-checkout content, not checked into the repo), matching GCE's `ClientAsset/` pattern.
+
+## Architecture
+
+### CMake layout
+
+Root `CMakeLists.txt` just adds the `CozyMarble` subdirectory, which builds one executable target (`CozyMarble`), `add_subdirectory`s the GCE submodule (produces the `Engine` static library target) and the JoltPhysics submodule (`ThirdParty/JoltPhysics/Build`, produces `Jolt`), and links both `PRIVATE` into the executable. `DOUBLE_PRECISION` is forced `ON` for Jolt — this matches GCE's own use of `glm::dvec3`/`dmat4` world transforms for large-world precision (see GCE's `CLAUDE.md`, "Large-world precision"), so Jolt and the engine agree on precision for positions passed between them (e.g. camera position into the physics debug renderer).
+
+Code is split into `Include/` and `Source/`, each mirrored by subdirectory: `Core`, `System`, `Physics`.
+
+### Entry point and service composition
+
+`Source/Core/cmCozyMarble.cpp` provides GCE's two required integration points (`ConfigureCoreServices`, `CreateClientApplication`) and defines `cm::CozyMarble : gce::Application`. `ComposeApplication()` re-declares the full system list (GCE systems are not additive/default — see GCE's `CLAUDE.md`): the usual editor systems (`Idle`-only) plus `cm::PhysicsSystem`, `gce::TransformSystem`, `gce::ViewRelativeTransformSystem` (`runInBoth`), and `gce::SimulationExitSystem` (`Running`-only).
+
+`cm::GameServices` (`Include/Core/cmGameServices.h`) is CozyMarble's client-owned services container — the pattern GCE's own docs describe for domain state that doesn't belong in the engine (`gce::Services` is a closed struct with no client extension point). It's constructed as a member of `cm::CozyMarble` alongside the engine's `gce::Services&`, with its own `Initialize()`/`Shutdown()` called from the application's constructor/destructor, and currently owns just `PhysicsService`. Notably, GCE's `CLAUDE.md` names physics specifically as the standing example of a concern expected to start as a client service and later get promoted into the engine once its API proves reusable across client projects — `cm::PhysicsService` is deliberately following that exact path, so keep its API self-contained (constructor takes only what it needs from `gce::Services`, `Initialize`/`Shutdown` lifecycle) rather than reaching back into `CozyMarble`-specific state, in case it does get promoted later.
+
+### Physics integration (`Include/Physics`, `Source/Physics`)
+
+`cm::PhysicsService` owns the `JPH::PhysicsSystem` and everything Jolt needs around it: a `TempAllocatorImplWithMallocFallback`, a `JobSystemThreadPool`, and the collision-filtering triad Jolt requires at `Init()` time:
+- `ObjectLayers`/`BroadPhaseLayers` (`cmObjectLayers.h`/`cmBroadPhaseLayers.h`) — currently just two layers, `NonMoving` and `Moving`.
+- `BroadPhaseLayerInterface` maps object layers to broad-phase layers 1:1.
+- `ObjectLayerPairFilter`/`ObjectVsBroadPhaseLayerFilter` implement the same trivial collision matrix at both levels: `NonMoving` only collides with `Moving`; `Moving` collides with everything. Adding a new layer means updating both filters and both enums together.
+
+`BodyActivationListener` and `ContactListener` are registered on the `JPH::PhysicsSystem` but every callback is currently a stub (no-op or an unconditional accept) — this is where marble/machine gameplay logic (e.g. detecting a marble reaching its objective, or a machine's trigger volume) will eventually hook in.
+
+`PhysicsDebugRenderer : JPH::DebugRendererSimple` bridges Jolt's debug draw calls to `gce::DebugDrawService`, converting Jolt's `RVec3`/`Color` into `glm::dvec3`/`glm::vec4` per call. `DrawText3D` is not implemented yet. It needs the live camera position (`SetCameraPos`, called every frame) for Jolt's LOD-based debug draw culling.
+
+`cm::PhysicsSystem` (`ISystem`, not to be confused with `JPH::PhysicsSystem`) is the per-frame bridge: each `Update()` pulls the active camera position from `gce::CameraService` and delta time from `gce::StatisticsService`, then calls `PhysicsService::UpdateCameraPosition` and `PhysicsService::Step` (one Jolt collision step per call). It's registered `runInBoth`, so physics stepping and debug rendering run in both `Idle` and `Running` simulation states, not gated to gameplay ("Running") only.
+
+`JPH::Trace`/`JPH::AssertFailed` are redirected to `gce::LoggerService` (via a file-local `JoltImplementationLoggerService` pointer set in `PhysicsService::Initialize`) so Jolt's own logging/assert output goes through the engine's logger rather than stdout.
+
+### Notes files
+
+`Engine Notes.txt` and `Game Notes.txt` at the repo root track outstanding TODOs (engine-side vs. game-side respectively) — check them for context on known-incomplete pieces before assuming something unfinished is a bug.
+
+## Conventions
+
+Same as GCE: `cm` prefix on filenames (`cmFoo.h`), PascalCase types/methods, `m_` prefix on members. Style is enforced via the root `.clang-format` (Google base, 4-space indent, 128 col limit, Allman braces, access modifiers indented) — run `clang-format` rather than hand-matching style.
