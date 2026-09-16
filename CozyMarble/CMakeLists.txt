@@ -17,11 +17,15 @@ add_executable(CozyMarble
  "Include/Physics/cmObjectVsBroadPhaseLayerFilter.h"
  "Include/Physics/cmPhysicsDebugRenderer.h"
  "Include/System/cmPhysicsSystem.h"
+ "Include/System/cmCozyMarbleSystem.h"
+ "Include/System/Scene/cmSceneSystem.h"
 
  "Source/Core/cmCozyMarble.cpp"
  "Source/Core/cmGameServices.cpp"
  "Source/Physics/cmPhysicsService.cpp"
  "Source/System/cmPhysicsSystem.cpp"
+ "Source/System/cmCozyMarbleSystem.cpp"
+ "Source/System/Scene/cmSceneSystem.cpp"
 )
 
 target_include_directories(CozyMarble PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/Include")

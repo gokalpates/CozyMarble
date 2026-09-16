@@ -1,7 +1,36 @@
-TODO for GCE:
+==============================================================================
+ GCE - ENGINE TODO
+==============================================================================
 
-- While loading default resources, check the return values of the load functions and log any errors. This will help identify issues with missing or corrupted resources.
-- There is a blank line in gceDefaultResourceLoaderSystem.cpp that should be removed for cleaner code. (line 22)
-- Remove word "system" from EditorCameraSystem.
-- Add getColor API to the debug draw service.
-- Disable RTTI for engine and thirdparty libs. 
+
+------------------------------------------------------------------------------
+ 1. RESOURCES
+------------------------------------------------------------------------------
+
+ [ ] 1.1  Check return values when loading default resources.
+          - Log any load errors.
+          - Helps catch missing or corrupted resources.
+
+
+------------------------------------------------------------------------------
+ 2. API
+------------------------------------------------------------------------------
+
+ [ ] 2.1  Add a GetColor API to DebugDrawService.
+
+
+------------------------------------------------------------------------------
+ 3. CLEANUP
+------------------------------------------------------------------------------
+
+ [ ] 3.1  Remove the stray blank line in gceDefaultResourceLoaderSystem.cpp.
+          - Where: line 22
+
+ [ ] 3.2  Remove the word "System" from EditorCameraSystem's name.
+
+
+------------------------------------------------------------------------------
+ 4. BUILD
+------------------------------------------------------------------------------
+
+ [ ] 4.1  Disable RTTI for the engine and third-party libraries.
