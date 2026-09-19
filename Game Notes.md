@@ -52,7 +52,7 @@
         - Add the call.
         - Put it behind a toggle (follow GCE's `StateService` pattern), not always-on.
 
-- [ ] **2.4** **DECISION NEEDED:** should physics step in `Idle` (editor) state?
+- [x] **2.4** **DECISION NEEDED:** should physics step in `Idle` (editor) state?
     - **Current state:**
         - `cm::PhysicsSystem` is registered `runInBoth`.
         - Placed objects would fall/drift while editing a level.

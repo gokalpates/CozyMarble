@@ -18,6 +18,7 @@ namespace cm
         private:
             gce::CameraService& m_CameraService;
             gce::StatisticsService& m_StatisticsService;
+            gce::SimulationStateService& m_SimulationStateService;
             PhysicsService& m_PhysicsService;
     };
-}
+}  // namespace cm
