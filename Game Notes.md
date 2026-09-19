@@ -17,7 +17,7 @@
 
 *Fix these before building anything on top.*
 
-- [ ] **2.1** `PhysicsService::GetPhysicsSystem()` is declared but never defined.
+- [x] **2.1** `PhysicsService::GetPhysicsSystem()` is declared but never defined.
     - Where: `cmPhysicsService.h`
     - **Why it matters:**
         - Nothing calls it yet, so the build doesn't complain.

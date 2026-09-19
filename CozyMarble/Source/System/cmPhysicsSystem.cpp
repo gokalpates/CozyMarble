@@ -19,11 +19,11 @@ namespace cm
 
     void PhysicsSystem::Update()
     {
-        auto* activeCamera = m_CameraService.GetActiveCamera();
-        m_PhysicsService.UpdateCameraPosition(activeCamera->GetCameraPosition());
-
         auto deltaTimeInSeconds = m_StatisticsService.GetDeltaTimeAsSeconds();
         m_PhysicsService.Step(deltaTimeInSeconds);
+
+        auto* activeCamera = m_CameraService.GetActiveCamera();
+        m_PhysicsService.DebugDraw(activeCamera->GetCameraPosition());
     }
 
     void PhysicsSystem::Shutdown()

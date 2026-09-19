@@ -27,7 +27,7 @@ namespace cm
             void Initialize();
             void Shutdown();
 
-            void UpdateCameraPosition(const glm::dvec3& cameraPosition);
+            void DebugDraw(const glm::dvec3& cameraPosition);
             void Step(double deltaTimeInSeconds);
             JPH::PhysicsSystem& GetPhysicsSystem();
 

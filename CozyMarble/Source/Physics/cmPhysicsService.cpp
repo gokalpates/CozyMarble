@@ -89,15 +89,17 @@ namespace cm
         m_LoggerService.Info("Physics service has shutdown.");
     }
 
-    void PhysicsService::UpdateCameraPosition(const glm::dvec3& cameraPosition)
+    void PhysicsService::DebugDraw(const glm::dvec3& cameraPosition)
     {
-        // This is called every frame to update the camera position for the physics debug renderer.
-        // It is used to determine the correct level of detail (LOD) for rendering the debug information.
-
-        if (m_PhysicsDebugRenderer)
+        if (!m_PhysicsDebugRenderer)
         {
-            m_PhysicsDebugRenderer->SetCameraPos(JPH::RVec3(cameraPosition.x, cameraPosition.y, cameraPosition.z));
+            return;
         }
+
+        m_PhysicsDebugRenderer->SetCameraPos(JPH::RVec3(cameraPosition.x, cameraPosition.y, cameraPosition.z));
+
+        JPH::BodyManager::DrawSettings settings;
+        m_PhysicsSystem->DrawBodies(settings, m_PhysicsDebugRenderer.get());
     }
 
     void PhysicsService::Step(double deltaTimeInSeconds)

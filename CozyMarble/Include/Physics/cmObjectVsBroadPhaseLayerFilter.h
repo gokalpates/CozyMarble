@@ -1,3 +1,5 @@
+#pragma once
+
 #include <Jolt/Jolt.h>
 #include <Jolt/Physics/Collision/BroadPhase/BroadPhaseLayer.h>
 
@@ -23,4 +25,4 @@ namespace cm
                 }
             }
     };
-} // namespace cm
+}  // namespace cm
