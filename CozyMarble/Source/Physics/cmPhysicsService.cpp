@@ -82,6 +82,11 @@ namespace cm
 
     void PhysicsService::Shutdown()
     {
+        m_PhysicsDebugRenderer.reset();
+        m_PhysicsSystem.reset();
+        m_JobSystem.reset();
+        m_TemporaryAllocator.reset();
+
         JPH::UnregisterTypes();
         delete JPH::Factory::sInstance;
         JPH::Factory::sInstance = nullptr;

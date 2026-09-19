@@ -27,7 +27,7 @@
         - Define it, or
         - Replace it with a narrower `GetBodyInterface()`-style accessor (see roadmap 3.3).
 
-- [ ] **2.2** Shutdown order is wrong in `PhysicsService::Shutdown()`.
+- [x] **2.2** Shutdown order is wrong in `PhysicsService::Shutdown()`.
     - **Problem:**
         - `Shutdown()` calls `JPH::UnregisterTypes()` and deletes `JPH::Factory::sInstance`
           right away.
