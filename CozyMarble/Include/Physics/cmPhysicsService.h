@@ -14,7 +14,7 @@
 #include "Physics/cmObjectLayerPairFilter.h"
 #include "Physics/cmBodyActivationListener.h"
 #include "Physics/cmContactListener.h"
-#include "Physics/cmPhysicsDebugRenderer.h"        
+#include "Physics/cmPhysicsDebugRenderer.h"
 
 namespace cm
 {
@@ -30,6 +30,7 @@ namespace cm
             void UpdateCameraPosition(const glm::dvec3& cameraPosition);
             void Step(double deltaTimeInSeconds);
             JPH::PhysicsSystem& GetPhysicsSystem();
+
         private:
             gce::LoggerService& m_LoggerService;
             gce::DebugDrawService& m_DebugDrawService;

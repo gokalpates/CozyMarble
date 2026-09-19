@@ -103,7 +103,13 @@ namespace cm
     void PhysicsService::Step(double deltaTimeInSeconds)
     {
         constexpr int cCollisionSteps = 1;
-        m_PhysicsSystem->Update(static_cast<float>(deltaTimeInSeconds), cCollisionSteps, m_TemporaryAllocator.get(), m_JobSystem.get());
+        m_PhysicsSystem->Update(static_cast<float>(deltaTimeInSeconds), cCollisionSteps, m_TemporaryAllocator.get(),
+                                m_JobSystem.get());
+    }
+
+    JPH::PhysicsSystem& PhysicsService::GetPhysicsSystem()
+    {
+        return *m_PhysicsSystem;
     }
 
 }  // namespace cm

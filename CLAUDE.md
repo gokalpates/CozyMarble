@@ -64,7 +64,7 @@ Code is split into `Include/` and `Source/`, each mirrored by subdirectory: `Cor
 
 ### Notes files
 
-`Engine Notes.txt` and `Game Notes.txt` at the repo root track outstanding TODOs (engine-side vs. game-side respectively) — check them for context on known-incomplete pieces before assuming something unfinished is a bug.
+`Engine Notes.md` and `Game Notes.md` at the repo root track outstanding TODOs (engine-side vs. game-side respectively) — check them for context on known-incomplete pieces before assuming something unfinished is a bug.
 
 ## Conventions
 
