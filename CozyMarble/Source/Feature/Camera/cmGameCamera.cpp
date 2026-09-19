@@ -16,8 +16,6 @@ namespace cm
           m_WorldUp(0.0, 1.0, 0.0),
           m_Yaw(-90.0),
           m_Pitch(0.0),
-          m_LastX(0.0),
-          m_LastY(0.0),
           m_View(1.0),
           m_RotationOnlyView(1.0),
           m_Projection(1.0)

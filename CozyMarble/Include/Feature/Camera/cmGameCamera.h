@@ -52,8 +52,6 @@ namespace cm
 
             double m_Yaw;
             double m_Pitch;
-            double m_LastX;
-            double m_LastY;
 
             glm::dmat4 m_View;
             glm::dmat4 m_RotationOnlyView;
