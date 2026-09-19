@@ -37,7 +37,7 @@ with cwd set to `Output/Build/linux-x64-debug/CozyMarble/`. `CozyMarble/Resource
 
 Root `CMakeLists.txt` just adds the `CozyMarble` subdirectory, which builds one executable target (`CozyMarble`), `add_subdirectory`s the GCE submodule (produces the `Engine` static library target) and the JoltPhysics submodule (`ThirdParty/JoltPhysics/Build`, produces `Jolt`), and links both `PRIVATE` into the executable. `DOUBLE_PRECISION` is forced `ON` for Jolt — this matches GCE's own use of `glm::dvec3`/`dmat4` world transforms for large-world precision (see GCE's `CLAUDE.md`, "Large-world precision"), so Jolt and the engine agree on precision for positions passed between them (e.g. camera position into the physics debug renderer).
 
-Code is split into `Include/` and `Source/`, each mirrored by subdirectory: `Core`, `System`, `Physics`. Scene-specific systems go under `System/Scene` (in both `Include/` and `Source/`); general systems stay directly in `System`.
+Code is split into `Include/` and `Source/`, each mirrored by subdirectory: `Core`, `Feature`, `System`, `Physics`. Scene-specific systems go under `System/Scene` (in both `Include/` and `Source/`); general systems stay directly in `System`. `Feature` mirrors the engine's `Feature` directory for reusable non-system building blocks: currently `Feature/Camera/cmGameCamera.h` (`cm::GameCamera`, a copy of `gce::EditorCamera` — reverse-Z infinite projection, WASD/mouse-look helpers). Nothing drives it yet: it isn't registered with `gce::CameraService` and no system calls its `Handle*Inputs`/`UpdateCamera`.
 
 ### Entry point and service composition
 

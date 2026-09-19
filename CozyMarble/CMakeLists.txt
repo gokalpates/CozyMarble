@@ -7,6 +7,7 @@ endif()
 
 add_executable(CozyMarble
  "Include/Core/cmGameServices.h"
+ "Include/Feature/Camera/cmGameCamera.h"
  "Include/Physics/cmPhysicsService.h"
  "Include/Physics/cmObjectLayers.h"
  "Include/Physics/cmObjectLayerPairFilter.h"
@@ -22,6 +23,7 @@ add_executable(CozyMarble
 
  "Source/Core/cmCozyMarble.cpp"
  "Source/Core/cmGameServices.cpp"
+ "Source/Feature/Camera/cmGameCamera.cpp"
  "Source/Physics/cmPhysicsService.cpp"
  "Source/System/cmPhysicsSystem.cpp"
  "Source/System/cmCozyMarbleSystem.cpp"
