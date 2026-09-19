@@ -1,9 +1,16 @@
 #include "System/Scene/cmSceneSystem.h"
 
+#include <Jolt/Physics/EActivation.h>
+#include <Jolt/Physics/Body/BodyCreationSettings.h>
+#include <Jolt/Physics/Collision/Shape/BoxShape.h>
+#include <Jolt/Physics/Collision/Shape/SphereShape.h>
+
+#include "Physics/cmObjectLayers.h"
+
 namespace cm
 {
-    SceneSystem::SceneSystem(gce::Services& coreServices, GameServices&)
-        : m_LoggerService(coreServices.GetLoggerService())
+    SceneSystem::SceneSystem(gce::Services& coreServices, GameServices& gameServices)
+        : m_LoggerService(coreServices.GetLoggerService()), m_PhysicsService(gameServices.GetPhysicsService())
     {
     }
 
@@ -13,16 +20,63 @@ namespace cm
 
     void SceneSystem::Initialize()
     {
+        CreateBodies();
+
         m_LoggerService.Info("Game is initialized.");
     }
 
     void SceneSystem::Update()
     {
-        // m_LoggerService.Info("Game is updated.");
     }
 
     void SceneSystem::Shutdown()
     {
+        DestroyBodies();
+
         m_LoggerService.Info("Game is shut down.");
+    }
+
+    void SceneSystem::CreateBodies()
+    {
+        m_LoggerService.Info("Creating bodies.");
+
+        JPH::PhysicsSystem& physicsSystem = m_PhysicsService.GetPhysicsSystem();
+        JPH::BodyInterface& bodyInterface = physicsSystem.GetBodyInterface();
+
+        // Static platform whose top surface sits at y = 0.
+        JPH::BodyCreationSettings platformSettings(new JPH::BoxShape(JPH::Vec3(10.0f, 0.5f, 10.0f)), JPH::RVec3(0.0, -0.5, 0.0),
+                                                   JPH::Quat::sIdentity(), JPH::EMotionType::Static, ObjectLayers::NonMoving);
+        m_PlatformBodyId = bodyInterface.CreateAndAddBody(platformSettings, JPH::EActivation::DontActivate);
+
+        // Dynamic sphere dropped from 10 meters.
+        JPH::BodyCreationSettings marbleSettings(new JPH::SphereShape(0.5f), JPH::RVec3(0.0, 10.0, 0.0), JPH::Quat::sIdentity(),
+                                                 JPH::EMotionType::Dynamic, ObjectLayers::Moving);
+        m_MarbleBodyId = bodyInterface.CreateAndAddBody(marbleSettings, JPH::EActivation::Activate);
+
+        if (m_PlatformBodyId.IsInvalid() || m_MarbleBodyId.IsInvalid())
+        {
+            m_LoggerService.Error("Failed to create one or more bodies.");
+        }
+
+        physicsSystem.OptimizeBroadPhase();
+    }
+
+    void SceneSystem::DestroyBodies()
+    {
+        m_LoggerService.Info("Destroying bodies.");
+
+        JPH::BodyInterface& bodyInterface = m_PhysicsService.GetPhysicsSystem().GetBodyInterface();
+
+        for (JPH::BodyID* bodyId : {&m_MarbleBodyId, &m_PlatformBodyId})
+        {
+            if (bodyId->IsInvalid())
+            {
+                continue;
+            }
+
+            bodyInterface.RemoveBody(*bodyId);
+            bodyInterface.DestroyBody(*bodyId);
+            *bodyId = JPH::BodyID();
+        }
     }
 }  // namespace cm

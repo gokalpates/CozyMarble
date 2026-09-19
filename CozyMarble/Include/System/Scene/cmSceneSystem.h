@@ -1,5 +1,8 @@
 #pragma once
 
+#include <Jolt/Jolt.h>
+#include <Jolt/Physics/Body/BodyID.h>
+
 #include <Core/gceISystem.h>
 #include <Core/gceServices.h>
 
@@ -18,6 +21,13 @@ namespace cm
             void Shutdown() override;
 
         private:
+            void CreateBodies();
+            void DestroyBodies();
+
             gce::LoggerService& m_LoggerService;
+            PhysicsService& m_PhysicsService;
+
+            JPH::BodyID m_PlatformBodyId;
+            JPH::BodyID m_MarbleBodyId;
     };
 }  // namespace cm
