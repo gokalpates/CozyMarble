@@ -58,7 +58,7 @@
         - It's visible via `DrawBodies` (or a regular transform-driven mesh, once available).
     - Place these in the editor (after 2.1's component + serializer exist), don't hardcode them.
     - **Stopgap in place:** `SceneSystem::CreateBodies()` / `DestroyBodies()` currently hardcode a
-      static platform and a sphere dropped from 10 m. Remove them once the editor-placed
+      static platform, a sphere dropped from 10 m, and a box dropped from 15 m (offset in xz). Remove them once the editor-placed
       version works.
 
 - [ ] **2.5** Implement `BodyActivationListener` / `ContactListener`.

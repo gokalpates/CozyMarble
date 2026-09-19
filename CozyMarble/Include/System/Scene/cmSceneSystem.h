@@ -37,5 +37,6 @@ namespace cm
             GameCamera m_Camera;
             JPH::BodyID m_PlatformBodyId;
             JPH::BodyID m_MarbleBodyId;
+            JPH::BodyID m_BoxBodyId;
     };
 }  // namespace cm

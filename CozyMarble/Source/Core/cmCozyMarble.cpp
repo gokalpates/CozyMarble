@@ -70,6 +70,7 @@ namespace cm
 void ConfigureCoreServices(gce::ServiceConfiguration& configuration)
 {
     configuration.m_CoreServiceCommandLineParsing = true;
+    configuration.m_WindowTitle = "Cozy Marble";
 }
 
 std::unique_ptr<gce::Application> CreateClientApplication(gce::Services& services)

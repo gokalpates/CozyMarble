@@ -79,7 +79,12 @@ namespace cm
                                                  JPH::EMotionType::Dynamic, ObjectLayers::Moving);
         m_MarbleBodyId = bodyInterface.CreateAndAddBody(marbleSettings, JPH::EActivation::Activate);
 
-        if (m_PlatformBodyId.IsInvalid() || m_MarbleBodyId.IsInvalid())
+        // Dynamic 1 m box dropped from 15 meters, offset in the xz plane from the marble so it lands off-center on it.
+        JPH::BodyCreationSettings boxSettings(new JPH::BoxShape(JPH::Vec3(0.5f, 0.5f, 0.5f)), JPH::RVec3(0.3, 15.0, 0.2),
+                                              JPH::Quat::sIdentity(), JPH::EMotionType::Dynamic, ObjectLayers::Moving);
+        m_BoxBodyId = bodyInterface.CreateAndAddBody(boxSettings, JPH::EActivation::Activate);
+
+        if (m_PlatformBodyId.IsInvalid() || m_MarbleBodyId.IsInvalid() || m_BoxBodyId.IsInvalid())
         {
             m_LoggerService.Error("Failed to create one or more bodies.");
         }
@@ -93,7 +98,7 @@ namespace cm
 
         JPH::BodyInterface& bodyInterface = m_PhysicsService.GetPhysicsSystem().GetBodyInterface();
 
-        for (JPH::BodyID* bodyId : {&m_MarbleBodyId, &m_PlatformBodyId})
+        for (JPH::BodyID* bodyId : {&m_BoxBodyId, &m_MarbleBodyId, &m_PlatformBodyId})
         {
             if (bodyId->IsInvalid())
             {
