@@ -43,7 +43,7 @@
         - `reset()` those four `unique_ptr`s at the top of `Shutdown()`, before
           `UnregisterTypes()` and deleting the factory.
 
-- [ ] **2.3** Debug shapes never render.
+- [x] **2.3** Debug shapes never render.
     - **Problem:**
         - `PhysicsDebugRenderer` is fully wired up (camera position is updated every frame
           in `PhysicsSystem::Update()`).
