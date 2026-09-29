@@ -34,6 +34,7 @@ target_include_directories(CozyMarble PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/Inclu
 
 add_subdirectory("ThirdParty/GCE")
 target_link_libraries(CozyMarble PRIVATE Engine)
+gce_enable_strict_warnings(CozyMarble)
 
 # Configure Jolt.
 if (CMAKE_BUILD_TYPE STREQUAL "Debug")
@@ -52,5 +53,5 @@ endif()
 
 set(DOUBLE_PRECISION ON CACHE BOOL "" FORCE)
 
-add_subdirectory("ThirdParty/JoltPhysics/Build")
+add_subdirectory("ThirdParty/JoltPhysics/Build" SYSTEM)
 target_link_libraries(CozyMarble PRIVATE Jolt)
