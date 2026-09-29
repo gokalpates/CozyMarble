@@ -27,7 +27,7 @@ namespace cm
                               JPH::RVec3Arg inV2,
                               JPH::RVec3Arg inV3,
                               JPH::ColorArg inColor,
-                              ECastShadow inCastShadow) override
+                              ECastShadow /*inCastShadow*/) override
             {
                 m_DebugDrawService.BeginTriangles();
 
@@ -38,10 +38,10 @@ namespace cm
                 m_DebugDrawService.End();
             }
 
-            void DrawText3D(JPH::RVec3Arg inPosition,
-                            const std::string_view& inString,
-                            JPH::ColorArg inColor,
-                            float inHeight) override
+            void DrawText3D(JPH::RVec3Arg /*inPosition*/,
+                            const std::string_view& /*inString*/,
+                            JPH::ColorArg /*inColor*/,
+                            float /*inHeight*/) override
             {
                 // Implement this in as soon as possible.
             }

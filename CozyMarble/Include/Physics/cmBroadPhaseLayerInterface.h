@@ -31,11 +31,11 @@ namespace cm
 #if defined(JPH_EXTERNAL_PROFILE) || defined(JPH_PROFILE_ENABLED)
             virtual const char* GetBroadPhaseLayerName(JPH::BroadPhaseLayer inLayer) const override
             {
-                switch ((JPH::BroadPhaseLayer::Type)inLayer)
+                switch (static_cast<JPH::BroadPhaseLayer::Type>(inLayer))
                 {
-                    case (JPH::BroadPhaseLayer::Type)BroadPhaseLayers::NonMoving:
+                    case static_cast<JPH::BroadPhaseLayer::Type>(BroadPhaseLayers::NonMoving):
                         return "NonMoving";
-                    case (JPH::BroadPhaseLayer::Type)BroadPhaseLayers::Moving:
+                    case static_cast<JPH::BroadPhaseLayer::Type>(BroadPhaseLayers::Moving):
                         return "Moving";
                     default:
                         JPH_ASSERT(false);

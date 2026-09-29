@@ -66,7 +66,7 @@ namespace cm
         return m_Near;
     }
 
-    void GameCamera::SetCameraFar(double farPlaneInMeters)
+    void GameCamera::SetCameraFar(double /*farPlaneInMeters*/)
     {
     }
 
@@ -137,13 +137,13 @@ namespace cm
         glm::vec2 mouseDelta = inputService.GetMouseDelta();
 
         constexpr double deadZone = 0.001;
-        if (glm::abs(mouseDelta.x) < deadZone && glm::abs(mouseDelta.y) < deadZone)
+        if (static_cast<double>(glm::abs(mouseDelta.x)) < deadZone && static_cast<double>(glm::abs(mouseDelta.y)) < deadZone)
         {
             return;
         }
 
-        double xOffset = mouseDelta.x * m_Sensitivity;
-        double yOffset = -mouseDelta.y * m_Sensitivity;
+        double xOffset = static_cast<double>(mouseDelta.x) * m_Sensitivity;
+        double yOffset = -static_cast<double>(mouseDelta.y) * m_Sensitivity;
 
         m_Yaw += xOffset;
         m_Pitch += yOffset;
