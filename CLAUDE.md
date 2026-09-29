@@ -37,7 +37,7 @@ with cwd set to `Output/Build/linux-x64-debug/CozyMarble/`. `CozyMarble/Resource
 
 Root `CMakeLists.txt` just adds the `CozyMarble` subdirectory, which builds one executable target (`CozyMarble`), `add_subdirectory`s the GCE submodule (produces the `Engine` static library target) and the JoltPhysics submodule (`ThirdParty/JoltPhysics/Build`, produces `Jolt`), and links both `PRIVATE` into the executable. `DOUBLE_PRECISION` is forced `ON` for Jolt — this matches GCE's own use of `glm::dvec3`/`dmat4` world transforms for large-world precision (see GCE's `CLAUDE.md`, "Large-world precision"), so Jolt and the engine agree on precision for positions passed between them (e.g. camera position into the physics debug renderer).
 
-Code is split into `Include/` and `Source/`, each mirrored by subdirectory: `Core`, `Feature`, `System`, `Physics`. Scene-specific systems go under `System/Scene` (in both `Include/` and `Source/`); general systems stay directly in `System`. `Feature` mirrors the engine's `Feature` directory for reusable non-system building blocks: currently `Feature/Camera/cmGameCamera.h` (`cm::GameCamera`, a copy of `gce::EditorCamera` — reverse-Z infinite projection, WASD/mouse-look helpers). `SceneSystem` owns one, registers it as the active camera in `Initialize()` (`RegisterCamera`) and drives it each `Update()` (`UpdateCamera`); it also hides the cursor on entering `Running` and restores it on exit. `SceneSystem` also currently hardcodes three test bodies (a static platform, a sphere dropped from 10 m, and a box dropped from 15 m, offset in xz so it hits the sphere off-center) as a stopgap for Game Notes 2.4.
+Code is split into `Include/` and `Source/`, each mirrored by subdirectory: `Core`, `Feature`, `System`, `Physics`. Scene-specific systems go under `System/Scene` (in both `Include/` and `Source/`); general systems stay directly in `System`. `Feature` mirrors the engine's `Feature` directory for reusable non-system building blocks: currently `Feature/Camera/cmGameCamera.h` (`cm::GameCamera`, a copy of `gce::EditorCamera` — reverse-Z infinite projection, WASD/mouse-look helpers). `SceneSystem` owns one, registers it as the active camera in `Initialize()` (`RegisterCamera`) and drives it each `Update()` (`UpdateCamera`); it also hides the cursor on entering `Running` and restores it on exit. `SceneSystem` also currently hardcodes three test bodies (a static platform, a sphere dropped from 10 m, and a box dropped from 15 m, offset in xz so it hits the sphere off-center) as a stopgap until editor-placed rigidbodies work (`Notes.md` 1.3).
 
 ### Entry point and service composition
 
@@ -62,9 +62,9 @@ Code is split into `Include/` and `Source/`, each mirrored by subdirectory: `Cor
 
 `JPH::Trace`/`JPH::AssertFailed` are redirected to `gce::LoggerService` (via a file-local `JoltImplementationLoggerService` pointer set in `PhysicsService::Initialize`) so Jolt's own logging/assert output goes through the engine's logger rather than stdout.
 
-### Notes files
+### Notes file
 
-`Engine Notes.md` and `Game Notes.md` at the repo root track outstanding TODOs (engine-side vs. game-side respectively) — check them for context on known-incomplete pieces before assuming something unfinished is a bug.
+`Notes.md` at the repo root tracks all outstanding work in one place: the physics integration design and its remaining steps (§1), game TODOs (§2), engine TODOs (§3), and GCE bugs/misuse found while working (§4) — check it for context on known-incomplete pieces before assuming something unfinished is a bug.
 
 ## Conventions
 
