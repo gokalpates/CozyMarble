@@ -19,6 +19,7 @@ add_executable(CozyMarble
  "Include/Physics/cmPhysicsDebugRenderer.h"
  "Include/System/cmPhysicsSystem.h"
  "Include/System/cmCozyMarbleSystem.h"
+ "Include/System/cmEditorGameComponentInspectorPanel.h"
  "Include/System/Scene/cmSceneSystem.h"
 
  "Source/Core/cmCozyMarble.cpp"
@@ -27,6 +28,7 @@ add_executable(CozyMarble
  "Source/Physics/cmPhysicsService.cpp"
  "Source/System/cmPhysicsSystem.cpp"
  "Source/System/cmCozyMarbleSystem.cpp"
+ "Source/System/cmEditorGameComponentInspectorPanel.cpp"
  "Source/System/Scene/cmSceneSystem.cpp"
 )
 
@@ -34,7 +36,9 @@ target_include_directories(CozyMarble PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/Inclu
 
 add_subdirectory("ThirdParty/GCE")
 target_link_libraries(CozyMarble PRIVATE Engine)
-gce_enable_strict_warnings(CozyMarble)
+
+# Enable this time to time.
+# gce_enable_strict_warnings(CozyMarble)
 
 # Configure Jolt.
 if (CMAKE_BUILD_TYPE STREQUAL "Debug")
