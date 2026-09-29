@@ -13,12 +13,9 @@
     - Use batch rendering.
     - Use text rendering once 1.2 is done.
 
-- [ ] **1.5** Treat warnings as errors for the game.
-    - Where: `CozyMarble/CMakeLists.txt`, on the `CozyMarble` target only. It currently sets no warning flags.
-    - Enable `-Wall -Wextra -Wpedantic -Werror` on Linux and `/W4 /WX` on Windows, or use
-      `COMPILE_WARNING_AS_ERROR`.
-    - Keep it off the Jolt and GCE targets so third-party warnings don't break the build.
-    - Fix the warnings that surface first. Mind the engine's `PUBLIC` `/W3 /WX` on MSVC (see Engine Notes 4.2).
+- [x] **1.5** Treat warnings as errors for the game.
+    - Done: `CozyMarble/CMakeLists.txt` calls `gce_enable_strict_warnings(CozyMarble)` (PRIVATE, so Jolt/GCE
+      are unaffected), and the resulting warnings are fixed. Verified on linux-x64-debug only.
 
 ## 2. Physics — Roadmap to "Basic Physics"
 

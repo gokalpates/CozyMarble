@@ -21,19 +21,9 @@
 
 - [ ] **4.1** Disable RTTI for the engine and third-party libraries.
 
-- [ ] **4.2** Treat warnings as errors for the engine on all compilers.
-    - Where: `Engine/CMakeLists.txt`, "Warning levels" block.
-    - **Current state:**
-        - MSVC already gets `/W3 /WX`.
-        - GCC/Clang get nothing: `-Wall -Wextra -Wpedantic` is commented out, and there is no `-Werror`.
-    - **Fix:**
-        - Enable `-Wall -Wextra -Wpedantic -Werror` for the non-MSVC branch, or use
-          `COMPILE_WARNING_AS_ERROR` on the `Engine` target.
-        - Fix the warnings that surface first (e.g. the `GCE_BUILD_TYPE_DEBUG` redefinition seen at
-          build time).
-        - Apply to engine code only, not the third-party submodules.
-    - **Caveat:** the options are `PUBLIC`, so they propagate to every client target that links `Engine`.
-      Consider `PRIVATE` so clients opt in on their own.
+- [x] **4.2** Treat warnings as errors for the engine on all compilers.
+    - Done: `gce_enable_strict_warnings()` in `Engine/CMakeLists.txt` applies a strict warning set PRIVATE
+      with `COMPILE_WARNING_AS_ERROR`; clients opt in by calling it on their own targets.
 
 ## 5. Bugs / Misuse Found
 
