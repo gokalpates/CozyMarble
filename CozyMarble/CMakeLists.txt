@@ -19,7 +19,7 @@ add_executable(CozyMarble
  "Include/Physics/cmPhysicsDebugRenderer.h"
  "Include/System/cmPhysicsSystem.h"
  "Include/System/cmCozyMarbleSystem.h"
- "Include/System/cmEditorGameComponentInspectorPanel.h"
+ "Include/System/Editor/cmEditorGameComponentInspectorPanel.h"
  "Include/System/Scene/cmSceneSystem.h"
 
  "Source/Core/cmCozyMarble.cpp"
@@ -28,7 +28,7 @@ add_executable(CozyMarble
  "Source/Physics/cmPhysicsService.cpp"
  "Source/System/cmPhysicsSystem.cpp"
  "Source/System/cmCozyMarbleSystem.cpp"
- "Source/System/cmEditorGameComponentInspectorPanel.cpp"
+ "Source/System/Editor/cmEditorGameComponentInspectorPanel.cpp"
  "Source/System/Scene/cmSceneSystem.cpp"
 )
 

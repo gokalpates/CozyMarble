@@ -18,7 +18,7 @@
 #include "Core/cmGameServices.h"
 #include "System/cmPhysicsSystem.h"
 #include "System/cmCozyMarbleSystem.h"
-#include "System/cmEditorGameComponentInspectorPanel.h"
+#include "System/Editor/cmEditorGameComponentInspectorPanel.h"
 
 namespace cm
 {

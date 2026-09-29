@@ -1,4 +1,4 @@
-#include "System/cmEditorGameComponentInspectorPanel.h"
+#include "System/Editor/cmEditorGameComponentInspectorPanel.h"
 
 #include <imgui.h>
 
