@@ -20,6 +20,7 @@ namespace cm
         m_InputService.DisableCursor();
 
         RegisterCamera();
+        InitializeCamera();
 
         m_LoggerService.Info("Game is initialized.");
     }
@@ -34,6 +35,13 @@ namespace cm
         m_InputService.EnableCursor();
 
         m_LoggerService.Info("Game is shut down.");
+    }
+
+    void SceneSystem::InitializeCamera()
+    {
+        m_Camera.SetCameraPosition(glm::dvec3(0.0, 10.0, -25.0));
+        m_Camera.SetCameraDirection(glm::dvec3(0.0, -1.0, 2.0));
+        m_Camera.SetCameraSpeed(8.0);
     }
 
     void SceneSystem::RegisterCamera()

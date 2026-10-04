@@ -19,6 +19,7 @@ namespace cm
             void Shutdown() override;
 
         private:
+            void InitializeCamera();
             void RegisterCamera();
             void UpdateCamera();
 
