@@ -18,6 +18,13 @@ namespace cm
             void Shutdown() override;
 
         private:
+            void RenderSphereShapeComponentPanel(entt::registry& registry, entt::entity selectedEntity);
+            void RenderBoxShapeComponentPanel(entt::registry& registry, entt::entity selectedEntity);
+            void RenderComponentPanels(entt::registry& registry, entt::entity selectedEntity);
+            void RenderWindowContextMenu(entt::registry& registry, entt::entity selectedEntity);
+            void RenderAddComponentMenu(entt::registry& registry, entt::entity selectedEntity);
+            void RenderRemoveComponentMenu(entt::registry& registry, entt::entity selectedEntity);
+
             gce::SceneService& m_SceneService;
     };
 }  // namespace cm
