@@ -29,7 +29,7 @@ The binary needs a project directory passed via `--path` (GCE's `m_ProjectDirect
 ```
 Output/Build/linux-x64-debug/CozyMarble/CozyMarble --path <repo>/CozyMarble/Resource/
 ```
-with cwd set to `Output/Build/linux-x64-debug/CozyMarble/`. `CozyMarble/Resource/` is gitignored (per-checkout content, not checked into the repo), matching GCE's `ClientAsset/` pattern.
+with cwd set to `Output/Build/linux-x64-debug/CozyMarble/`. `CozyMarble/Resource/` is gitignored (per-checkout content, not checked into the repo), matching GCE's `ClientAsset/` pattern. Game models live in `CozyMarble/Resource/ClientAsset/Model/`, which has its own local `CLAUDE.md` describing the art pipeline: Blender/Blender MCP authoring, folder layout, style, and glTF export settings.
 
 ## Architecture
 
