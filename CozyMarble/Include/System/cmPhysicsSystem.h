@@ -1,3 +1,6 @@
+#include <Jolt/Jolt.h>
+#include <Jolt/Physics/Body/BodyManager.h>
+
 #include <Core/gceISystem.h>
 #include <Core/gceServices.h>
 
@@ -16,9 +19,11 @@ namespace cm
             void Shutdown() override;
 
         private:
-            void CreatePendingBodies();
+            void CreateBodies();
             void StepPhysics();
-            void VisualizePhysics();
+            void UpdateTransforms();
+            void DebugDrawBodies();
+            void DrawPhysicsSettingsPanel();
 
             gce::CameraService& m_CameraService;
             gce::StatisticsService& m_StatisticsService;
@@ -26,5 +31,7 @@ namespace cm
             gce::SceneService& m_SceneService;
             gce::LoggerService& m_LoggerService;
             PhysicsService& m_PhysicsService;
+
+            JPH::BodyManager::DrawSettings m_DebugDrawSettings;
     };
 }  // namespace cm
