@@ -19,10 +19,10 @@ namespace cm
         constexpr float kMinimumMass = 0.001f;
 
         template <typename T>
-        void AddComponentMenuItem(const char* label, entt::registry& registry, entt::entity entity)
+        void AddComponentMenuItem(const char* label, entt::registry& registry, entt::entity entity, bool isAllowed = true)
         {
             const bool hasComponent = registry.all_of<T>(entity);
-            if (ImGui::MenuItem(label, nullptr, false, !hasComponent))
+            if (ImGui::MenuItem(label, nullptr, false, isAllowed && !hasComponent))
             {
                 registry.emplace<T>(entity);
             }
@@ -197,8 +197,10 @@ namespace cm
     {
         if (ImGui::BeginMenu("Add"))
         {
-            AddComponentMenuItem<SphereShapeComponent>("Sphere Shape Component", registry, selectedEntity);
-            AddComponentMenuItem<BoxShapeComponent>("Box Shape Component", registry, selectedEntity);
+            const bool hasShapeComponent = registry.any_of<SphereShapeComponent, BoxShapeComponent>(selectedEntity);
+
+            AddComponentMenuItem<SphereShapeComponent>("Sphere Shape Component", registry, selectedEntity, !hasShapeComponent);
+            AddComponentMenuItem<BoxShapeComponent>("Box Shape Component", registry, selectedEntity, !hasShapeComponent);
             AddComponentMenuItem<RigidbodyComponent>("Rigidbody Component", registry, selectedEntity);
 
             ImGui::EndMenu();

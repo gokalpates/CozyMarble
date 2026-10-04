@@ -25,6 +25,7 @@ add_executable(CozyMarble
  "Include/Scene/Component/cmSphereShapeComponent.h"
  "Include/Scene/Component/cmBoxShapeComponent.h"
  "Include/Scene/Component/cmRigidbodyComponent.h"
+ "Include/Scene/Component/cmPhysicsBodyComponent.h"
 
  "Source/Core/cmCozyMarble.cpp"
  "Source/Core/cmGameServices.cpp"

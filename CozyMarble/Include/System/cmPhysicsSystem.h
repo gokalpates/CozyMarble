@@ -23,6 +23,8 @@ namespace cm
             gce::CameraService& m_CameraService;
             gce::StatisticsService& m_StatisticsService;
             gce::SimulationStateService& m_SimulationStateService;
+            gce::SceneService& m_SceneService;
+            gce::LoggerService& m_LoggerService;
             PhysicsService& m_PhysicsService;
     };
 }  // namespace cm

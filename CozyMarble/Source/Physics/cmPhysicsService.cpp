@@ -97,17 +97,16 @@ namespace cm
         m_LoggerService.Info("Physics service has shutdown.");
     }
 
-    void PhysicsService::DebugDraw(const glm::dvec3& cameraPosition)
+    void PhysicsService::DebugDraw(const JPH::BodyManager::DrawSettings& drawSettings, const glm::dvec3& cameraPosition)
     {
         if (!m_PhysicsDebugRenderer)
         {
+            m_LoggerService.Warning("Physics debug renderer is not available, skipping physics debug draw.");
             return;
         }
 
         m_PhysicsDebugRenderer->SetCameraPos(JPH::RVec3(cameraPosition.x, cameraPosition.y, cameraPosition.z));
-
-        JPH::BodyManager::DrawSettings settings;
-        m_PhysicsSystem->DrawBodies(settings, m_PhysicsDebugRenderer.get());
+        m_PhysicsSystem->DrawBodies(drawSettings, m_PhysicsDebugRenderer.get());
     }
 
     void PhysicsService::Step(double deltaTimeInSeconds)
@@ -122,7 +121,7 @@ namespace cm
         return *m_PhysicsSystem;
     }
 
-    JPH::RefConst<JPH::Shape> PhysicsService::CreateSphereShape(float radius)
+    JPH::Ref<JPH::Shape> PhysicsService::CreateSphereShape(float radius)
     {
         JPH::SphereShapeSettings settings(radius);
         JPH::ShapeSettings::ShapeResult result = settings.Create();
@@ -136,7 +135,7 @@ namespace cm
         return result.Get();
     }
 
-    JPH::RefConst<JPH::Shape> PhysicsService::CreateBoxShape(const glm::vec3& halfExtents)
+    JPH::Ref<JPH::Shape> PhysicsService::CreateBoxShape(const glm::vec3& halfExtents)
     {
         JPH::BoxShapeSettings settings(JPH::Vec3(halfExtents.x, halfExtents.y, halfExtents.z));
         JPH::ShapeSettings::ShapeResult result = settings.Create();

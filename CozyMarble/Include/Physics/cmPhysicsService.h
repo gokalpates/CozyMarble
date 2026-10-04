@@ -30,12 +30,12 @@ namespace cm
             void Initialize();
             void Shutdown();
 
-            void DebugDraw(const glm::dvec3& cameraPosition);
+            void DebugDraw(const JPH::BodyManager::DrawSettings& drawSettings, const glm::dvec3& cameraPosition);
             void Step(double deltaTimeInSeconds);
             JPH::PhysicsSystem& GetPhysicsSystem();
 
-            JPH::RefConst<JPH::Shape> CreateSphereShape(float radius);
-            JPH::RefConst<JPH::Shape> CreateBoxShape(const glm::vec3& halfExtents);
+            JPH::Ref<JPH::Shape> CreateSphereShape(float radius);
+            JPH::Ref<JPH::Shape> CreateBoxShape(const glm::vec3& halfExtents);
 
             JPH::BodyID CreateBody(const JPH::BodyCreationSettings& settings);
             void DestroyBody(const JPH::BodyID& bodyId);

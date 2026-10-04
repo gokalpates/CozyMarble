@@ -50,9 +50,9 @@ current `SceneSystem` stopgap already works this way, which is why the `Idle` ph
       root entities the two are the same. Children are fine (a visual mesh under the marble follows through
       `TransformSystem`). Log a warning if a rigidbody has a parent.
     - Apply transform scale to the shape dimensions at creation. Jolt bodies have no scale.
-    - Once this works, replace the stopgap: delete the hardcoded bodies in `SceneSystem::CreateBodies()` /
-      `DestroyBodies()` (static platform, sphere from 10 m, box from 15 m) and place the equivalents in the editor.
-      Expected: gravity pulls the sphere down onto the platform, visible via `DrawBodies`.
+    - [x] Stopgap removed: the hardcoded bodies in `SceneSystem` (static platform, sphere from 10 m, box from 15 m)
+      are gone. Place the equivalents in the editor instead. Expected: gravity pulls the sphere down onto the
+      platform, visible via `DrawBodies`.
 
 - [ ] **1.4** Write transforms back after each step.
     - Iterate only bodies that moved: `GetActiveBodies(EBodyType::RigidBody, ids)` skips sleeping and static ones.
