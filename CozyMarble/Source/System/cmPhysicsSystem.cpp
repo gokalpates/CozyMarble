@@ -1,8 +1,7 @@
 #include "System/cmPhysicsSystem.h"
 
-#include <glm/gtc/quaternion.hpp>
-
 #include <imgui.h>
+#include <glm/gtc/quaternion.hpp>
 #include <Jolt/Physics/Body/BodyCreationSettings.h>
 
 #include <Scene/Component/gceTransformComponent.h>
@@ -25,8 +24,6 @@ namespace cm
           m_LoggerService(services.GetLoggerService()),
           m_PhysicsService(gameServices.GetPhysicsService())
     {
-        m_DebugDrawSettings.mDrawShape = true;
-        m_DebugDrawSettings.mDrawShapeWireframe = true;
     }
 
     PhysicsSystem::~PhysicsSystem()
@@ -35,22 +32,23 @@ namespace cm
 
     void PhysicsSystem::Initialize()
     {
+        InitializeDrawSettings();
     }
 
     void PhysicsSystem::Update()
     {
         CreateBodies();
-        DebugDrawBodies();
+        DrawBodies();
 
         auto currentSimulationState = m_SimulationStateService.GetCurrentState();
         if (currentSimulationState == gce::SimulationState::Idle)
         {
-            DrawPhysicsSettingsPanel();
+            RenderPhysicsSettingsPanel();
         }
 
         if (currentSimulationState == gce::SimulationState::Running)
         {
-            StepPhysics();
+            UpdatePhysics();
             UpdateTransforms();
         }
     }
@@ -94,6 +92,12 @@ namespace cm
                 continue;
             }
 
+            if (!shape)
+            {
+                m_LoggerService.Warning("Could not create shape for body. ");
+                continue;
+            }
+
             const auto& transformComponent = pendingBodiesView.get<gce::TransformComponent>(entity);
             const auto& rigidBodyComponent = pendingBodiesView.get<RigidbodyComponent>(entity);
 
@@ -120,6 +124,7 @@ namespace cm
             JPH::BodyID bodyId = m_PhysicsService.CreateBody(bodySettings);
             if (bodyId.IsInvalid())
             {
+                m_LoggerService.Warning("Could not create physics body for entity.");
                 continue;
             }
 
@@ -127,7 +132,52 @@ namespace cm
         }
     }
 
-    void PhysicsSystem::StepPhysics()
+    void PhysicsSystem::DrawBodies()
+    {
+        auto* activeCamera = m_CameraService.GetActiveCamera();
+        m_PhysicsService.DebugDraw(m_DrawSettings, activeCamera->GetCameraPosition());
+    }
+
+    void PhysicsSystem::InitializeDrawSettings()
+    {
+        m_DrawSettings.mDrawShape = true;
+        m_DrawSettings.mDrawShapeWireframe = true;
+    }
+
+    void PhysicsSystem::RenderPhysicsSettingsPanel()
+    {
+        if (ImGui::Begin("Physics Settings"))
+        {
+            if (ImGui::CollapsingHeader("Draw Settings"))
+            {
+                ImGui::Checkbox("Draw shape", &m_DrawSettings.mDrawShape);
+                if (m_DrawSettings.mDrawShape)
+                {
+                    ImGui::Indent();
+
+                    if (ImGui::RadioButton("Fill", !m_DrawSettings.mDrawShapeWireframe))
+                    {
+                        m_DrawSettings.mDrawShapeWireframe = false;
+                    }
+
+                    ImGui::SameLine();
+
+                    if (ImGui::RadioButton("Wireframe", m_DrawSettings.mDrawShapeWireframe))
+                    {
+                        m_DrawSettings.mDrawShapeWireframe = true;
+                    }
+
+                    ImGui::Unindent();
+                }
+
+                ImGui::Checkbox("Draw bounding box", &m_DrawSettings.mDrawBoundingBox);
+                ImGui::Checkbox("Draw velocity", &m_DrawSettings.mDrawVelocity);
+            }
+        }
+        ImGui::End();
+    }
+
+    void PhysicsSystem::UpdatePhysics()
     {
         auto deltaTimeInSeconds = m_StatisticsService.GetDeltaTimeAsSeconds();
         m_PhysicsService.Step(deltaTimeInSeconds);
@@ -150,7 +200,7 @@ namespace cm
                 continue;
             }
 
-            const PhysicsBodyComponent& physicsBodyComponent = registry.get<PhysicsBodyComponent>(entity);
+            const PhysicsBodyComponent& physicsBodyComponent = transformUpdateView.get<PhysicsBodyComponent>(entity);
             if (!bodyInterface.IsActive(physicsBodyComponent.m_BodyId))
             {
                 continue;
@@ -166,35 +216,5 @@ namespace cm
                 glm::degrees(glm::eulerAngles(glm::dquat(rotation.GetW(), rotation.GetX(), rotation.GetY(), rotation.GetZ())));
             activeScene.SetEntityTransformDirty(entity);
         }
-    }
-
-    void PhysicsSystem::DebugDrawBodies()
-    {
-        auto* activeCamera = m_CameraService.GetActiveCamera();
-        m_PhysicsService.DebugDraw(m_DebugDrawSettings, activeCamera->GetCameraPosition());
-    }
-
-    void PhysicsSystem::DrawPhysicsSettingsPanel()
-    {
-        if (ImGui::Begin("Physics Settings"))
-        {
-            ImGui::Checkbox("Draw shape", &m_DebugDrawSettings.mDrawShape);
-            ImGui::Checkbox("Draw shape wireframe", &m_DebugDrawSettings.mDrawShapeWireframe);
-
-            const char* shapeColorNames[] = {"Instance", "Shape type", "Motion type", "Sleep", "Island", "Material"};
-            int shapeColorIndex = static_cast<int>(m_DebugDrawSettings.mDrawShapeColor);
-            if (ImGui::Combo("Shape color", &shapeColorIndex, shapeColorNames, IM_ARRAYSIZE(shapeColorNames)))
-            {
-                m_DebugDrawSettings.mDrawShapeColor = static_cast<JPH::BodyManager::EShapeColor>(shapeColorIndex);
-            }
-
-            ImGui::Checkbox("Draw bounding box", &m_DebugDrawSettings.mDrawBoundingBox);
-            ImGui::Checkbox("Draw center of mass transform", &m_DebugDrawSettings.mDrawCenterOfMassTransform);
-            ImGui::Checkbox("Draw world transform", &m_DebugDrawSettings.mDrawWorldTransform);
-            ImGui::Checkbox("Draw velocity", &m_DebugDrawSettings.mDrawVelocity);
-            ImGui::Checkbox("Draw mass and inertia", &m_DebugDrawSettings.mDrawMassAndInertia);
-            ImGui::Checkbox("Draw sleep stats", &m_DebugDrawSettings.mDrawSleepStats);
-        }
-        ImGui::End();
     }
 }  // namespace cm

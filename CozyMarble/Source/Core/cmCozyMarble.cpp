@@ -9,6 +9,7 @@
 #include <System/Editor/gceEditorMainMenuBar.h>
 #include <System/Editor/gceEditorDockSpace.h>
 #include <System/Editor/gceEditorMousePicking.h>
+#include <System/Editor/gceEditorDemoWindow.h>
 #include <System/Common/gceTransformSystem.h>
 #include <System/Common/gceDefaultResourceLoaderSystem.h>
 #include <System/Common/gceSimulationControllerSystem.h>
@@ -53,6 +54,7 @@ namespace cm
                 AddSystem(std::make_unique<gce::EditorMousePicking>(m_CoreServices), runInIdle);
                 AddSystem(std::make_unique<gce::EditorGizmo>(m_CoreServices), runInIdle);
                 AddSystem(std::make_unique<gce::EditorStatisticsPanel>(m_CoreServices), runInIdle);
+                AddSystem(std::make_unique<gce::EditorDemoWindow>(), runInIdle);
 
                 AddSystem(std::make_unique<CozyMarbleSystem>(m_CoreServices, m_GameServices), runInBoth);
 

@@ -20,10 +20,11 @@ namespace cm
 
         private:
             void CreateBodies();
-            void StepPhysics();
+            void DrawBodies();
+            void InitializeDrawSettings();
+            void RenderPhysicsSettingsPanel();
+            void UpdatePhysics();
             void UpdateTransforms();
-            void DebugDrawBodies();
-            void DrawPhysicsSettingsPanel();
 
             gce::CameraService& m_CameraService;
             gce::StatisticsService& m_StatisticsService;
@@ -32,6 +33,6 @@ namespace cm
             gce::LoggerService& m_LoggerService;
             PhysicsService& m_PhysicsService;
 
-            JPH::BodyManager::DrawSettings m_DebugDrawSettings;
+            JPH::BodyManager::DrawSettings m_DrawSettings;
     };
 }  // namespace cm
