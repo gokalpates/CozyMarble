@@ -7,6 +7,8 @@
 #include <Jolt/Core/JobSystemThreadPool.h>
 #include <Jolt/Physics/PhysicsSystem.h>
 #include <Jolt/Physics/Collision/Shape/Shape.h>
+#include <Jolt/Physics/Body/BodyID.h>
+#include <Jolt/Physics/Body/BodyCreationSettings.h>
 
 #include <Core/gceServices.h>
 
@@ -34,6 +36,9 @@ namespace cm
 
             JPH::RefConst<JPH::Shape> CreateSphereShape(float radius);
             JPH::RefConst<JPH::Shape> CreateBoxShape(const glm::vec3& halfExtents);
+
+            JPH::BodyID CreateBody(const JPH::BodyCreationSettings& settings);
+            void DestroyBody(const JPH::BodyID& bodyId);
 
         private:
             gce::LoggerService& m_LoggerService;

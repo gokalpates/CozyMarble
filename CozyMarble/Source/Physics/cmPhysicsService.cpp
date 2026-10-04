@@ -6,6 +6,7 @@
 #include <Jolt/Core/Factory.h>
 #include <Jolt/Physics/Collision/Shape/SphereShape.h>
 #include <Jolt/Physics/Collision/Shape/BoxShape.h>
+#include <Jolt/Physics/EActivation.h>
 
 namespace cm
 {
@@ -147,6 +148,30 @@ namespace cm
         }
 
         return result.Get();
+    }
+
+    JPH::BodyID PhysicsService::CreateBody(const JPH::BodyCreationSettings& settings)
+    {
+        JPH::BodyInterface& bodyInterface = m_PhysicsSystem->GetBodyInterface();
+
+        JPH::EActivation activation =
+            settings.mMotionType == JPH::EMotionType::Static ? JPH::EActivation::DontActivate : JPH::EActivation::Activate;
+
+        JPH::BodyID bodyId = bodyInterface.CreateAndAddBody(settings, activation);
+        if (bodyId.IsInvalid())
+        {
+            m_LoggerService.Error("Body could not be created, the physics system is out of bodies.");
+        }
+
+        return bodyId;
+    }
+
+    void PhysicsService::DestroyBody(const JPH::BodyID& bodyId)
+    {
+        JPH::BodyInterface& bodyInterface = m_PhysicsSystem->GetBodyInterface();
+
+        bodyInterface.RemoveBody(bodyId);
+        bodyInterface.DestroyBody(bodyId);
     }
 
 }  // namespace cm
