@@ -18,10 +18,13 @@ namespace cm
             void Shutdown() override;
 
         private:
+            void SetSceneSerializer();
             void RegisterSceneSystems();
 
             gce::Services& m_CoreServices;
             GameServices& m_GameServices;
+            gce::LoggerService& m_LoggerService;
             gce::SystemService& m_SystemService;
+            gce::SceneService& m_SceneService;
     };
 }  // namespace cm
