@@ -10,6 +10,7 @@ add_executable(CozyMarble
  "Include/Feature/Camera/cmGameCamera.h"
  "Include/Physics/cmPhysicsService.h"
  "Include/Physics/cmObjectLayers.h"
+ "Include/Physics/cmMotionType.h"
  "Include/Physics/cmObjectLayerPairFilter.h"
  "Include/Physics/cmBroadPhaseLayers.h"
  "Include/Physics/cmBroadPhaseLayerInterface.h"
@@ -23,6 +24,7 @@ add_executable(CozyMarble
  "Include/System/Scene/cmSceneSystem.h"
  "Include/Scene/Component/cmSphereShapeComponent.h"
  "Include/Scene/Component/cmBoxShapeComponent.h"
+ "Include/Scene/Component/cmRigidbodyComponent.h"
 
  "Source/Core/cmCozyMarble.cpp"
  "Source/Core/cmGameServices.cpp"
