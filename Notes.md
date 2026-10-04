@@ -190,3 +190,12 @@ current `SceneSystem` stopgap already works this way, which is why the `Idle` ph
     - Fix: in `SaveContext`, serialize the active scene into an in-memory `TextFile` using `SceneService`'s serializer
       (so client component serializers are included). In `RestoreContext`, `Clear()` the scene and deserialize the
       snapshot. Expose this as a `SceneService` API so clients can reuse it (e.g. CozyMarble's in-game Reset).
+
+- [ ] **4.8** `EditorCamera::SetCameraDirection` is overwritten by the next mouse move.
+    - Where: `Feature/Camera/EditorCamera.cpp` (`SetCameraDirection`, `HandleMouseInputs`)
+    - `SetCameraDirection` only assigns `m_CameraFront`. `HandleMouseInputs` rebuilds `m_CameraFront` from
+      `m_Yaw`/`m_Pitch`, which still hold their old values (initially -90° / 0°), so a direction set from code
+      snaps back as soon as the mouse moves.
+    - Fix: in `SetCameraDirection`, derive the angles from the normalized direction
+      (`yaw = degrees(atan2(d.z, d.x))`, `pitch = clamp(degrees(asin(d.y)), -89, 89)`) and rebuild the front from
+      them. `cm::GameCamera` (a copy of this class) already does this.

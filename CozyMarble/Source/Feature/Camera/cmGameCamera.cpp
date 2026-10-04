@@ -48,7 +48,16 @@ namespace cm
 
     void GameCamera::SetCameraDirection(const glm::dvec3& direction)
     {
-        m_CameraFront = direction;
+        const glm::dvec3 normalizedDirection = glm::normalize(direction);
+
+        m_Yaw = glm::degrees(glm::atan(normalizedDirection.z, normalizedDirection.x));
+        m_Pitch = glm::clamp(glm::degrees(glm::asin(normalizedDirection.y)), -89.0, 89.0);
+
+        const double yawRadians = glm::radians(m_Yaw);
+        const double pitchRadians = glm::radians(m_Pitch);
+
+        m_CameraFront = glm::normalize(glm::dvec3(glm::cos(yawRadians) * glm::cos(pitchRadians), glm::sin(pitchRadians),
+                                                  glm::sin(yawRadians) * glm::cos(pitchRadians)));
     }
 
     const glm::dvec3& GameCamera::GetCameraDirection() const
