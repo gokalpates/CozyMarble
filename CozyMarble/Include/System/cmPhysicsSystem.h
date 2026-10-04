@@ -16,6 +16,10 @@ namespace cm
             void Shutdown() override;
 
         private:
+            void CreatePendingBodies();
+            void StepPhysics();
+            void VisualizePhysics();
+
             gce::CameraService& m_CameraService;
             gce::StatisticsService& m_StatisticsService;
             gce::SimulationStateService& m_SimulationStateService;

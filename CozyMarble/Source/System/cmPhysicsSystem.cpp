@@ -22,15 +22,30 @@ namespace cm
     {
         if (m_SimulationStateService.GetCurrentState() == gce::SimulationState::Running)
         {
-            auto deltaTimeInSeconds = m_StatisticsService.GetDeltaTimeAsSeconds();
-            m_PhysicsService.Step(deltaTimeInSeconds);
+            CreatePendingBodies();
+            StepPhysics();
         }
 
-        auto* activeCamera = m_CameraService.GetActiveCamera();
-        m_PhysicsService.DebugDraw(activeCamera->GetCameraPosition());
+        VisualizePhysics();
     }
 
     void PhysicsSystem::Shutdown()
     {
+    }
+
+    void PhysicsSystem::CreatePendingBodies()
+    {
+    }
+
+    void PhysicsSystem::StepPhysics()
+    {
+        auto deltaTimeInSeconds = m_StatisticsService.GetDeltaTimeAsSeconds();
+        m_PhysicsService.Step(deltaTimeInSeconds);
+    }
+
+    void PhysicsSystem::VisualizePhysics()
+    {
+        auto* activeCamera = m_CameraService.GetActiveCamera();
+        m_PhysicsService.DebugDraw(activeCamera->GetCameraPosition());
     }
 }  // namespace cm
