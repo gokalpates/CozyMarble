@@ -21,6 +21,8 @@ add_executable(CozyMarble
  "Include/System/cmCozyMarbleSystem.h"
  "Include/System/Editor/cmEditorGameComponentInspectorPanel.h"
  "Include/System/Scene/cmSceneSystem.h"
+ "Include/Scene/Component/cmSphereShapeComponent.h"
+ "Include/Scene/Component/cmBoxShapeComponent.h"
 
  "Source/Core/cmCozyMarble.cpp"
  "Source/Core/cmGameServices.cpp"
