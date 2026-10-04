@@ -8,15 +8,15 @@
 
 #include "Scene/Component/cmSphereShapeComponent.h"
 #include "Scene/Component/cmBoxShapeComponent.h"
+#include "Scene/Component/cmRigidbodyComponent.h"
 
 namespace cm
 {
     namespace
     {
-        // Jolt rejects convex shapes smaller than its default convex radius (cDefaultConvexRadius) with
-        // "Invalid convex radius", so box half extents are clamped to it here rather than failing at body creation.
         constexpr float kMinimumBoxHalfExtent = 0.05f;
         constexpr float kMinimumSphereRadius = 0.01f;
+        constexpr float kMinimumMass = 0.001f;
 
         template <typename T>
         void AddComponentMenuItem(const char* label, entt::registry& registry, entt::entity entity)
@@ -115,6 +115,55 @@ namespace cm
         }
     }
 
+    void EditorGameComponentInspectorPanel::RenderRigidbodyComponentPanel(entt::registry& registry, entt::entity selectedEntity)
+    {
+        if (ImGui::CollapsingHeader("Rigidbody Component"))
+        {
+            auto& component = registry.get<RigidbodyComponent>(selectedEntity);
+
+            ImGui::PushID("Rigidbody Component");
+
+            if (ImGui::BeginCombo("Motion type", MotionTypeToString(component.m_MotionType)))
+            {
+                for (auto motionType : {MotionType::Static, MotionType::Kinematic, MotionType::Dynamic})
+                {
+                    const bool isSelected = component.m_MotionType == motionType;
+                    if (ImGui::Selectable(MotionTypeToString(motionType), isSelected))
+                    {
+                        component.m_MotionType = motionType;
+                    }
+
+                    if (isSelected)
+                    {
+                        ImGui::SetItemDefaultFocus();
+                    }
+                }
+
+                ImGui::EndCombo();
+            }
+
+            if (ImGui::InputFloat("Friction", &component.m_Friction))
+            {
+                component.m_Friction = std::max(component.m_Friction, 0.0f);
+            }
+
+            if (ImGui::InputFloat("Restitution", &component.m_Restitution))
+            {
+                component.m_Restitution = std::clamp(component.m_Restitution, 0.0f, 1.0f);
+            }
+
+            if (component.m_MotionType == MotionType::Dynamic)
+            {
+                if (ImGui::InputFloat("Mass", &component.m_Mass))
+                {
+                    component.m_Mass = std::max(component.m_Mass, kMinimumMass);
+                }
+            }
+
+            ImGui::PopID();
+        }
+    }
+
     void EditorGameComponentInspectorPanel::RenderComponentPanels(entt::registry& registry, entt::entity selectedEntity)
     {
         if (registry.all_of<SphereShapeComponent>(selectedEntity))
@@ -125,6 +174,11 @@ namespace cm
         if (registry.all_of<BoxShapeComponent>(selectedEntity))
         {
             RenderBoxShapeComponentPanel(registry, selectedEntity);
+        }
+
+        if (registry.all_of<RigidbodyComponent>(selectedEntity))
+        {
+            RenderRigidbodyComponentPanel(registry, selectedEntity);
         }
     }
 
@@ -145,6 +199,7 @@ namespace cm
         {
             AddComponentMenuItem<SphereShapeComponent>("Sphere Shape Component", registry, selectedEntity);
             AddComponentMenuItem<BoxShapeComponent>("Box Shape Component", registry, selectedEntity);
+            AddComponentMenuItem<RigidbodyComponent>("Rigidbody Component", registry, selectedEntity);
 
             ImGui::EndMenu();
         }
@@ -156,6 +211,7 @@ namespace cm
         {
             RemoveComponentMenuItem<SphereShapeComponent>("Sphere Shape Component", registry, selectedEntity);
             RemoveComponentMenuItem<BoxShapeComponent>("Box Shape Component", registry, selectedEntity);
+            RemoveComponentMenuItem<RigidbodyComponent>("Rigidbody Component", registry, selectedEntity);
 
             ImGui::EndMenu();
         }
