@@ -140,8 +140,9 @@ namespace cm
 
     void PhysicsSystem::InitializeDrawSettings()
     {
-        m_DrawSettings.mDrawShape = true;
+        m_DrawSettings.mDrawShape = false;
         m_DrawSettings.mDrawShapeWireframe = true;
+        m_DrawSettings.mDrawShapeColor = JPH::BodyManager::EShapeColor::InstanceColor;
     }
 
     void PhysicsSystem::RenderPhysicsSettingsPanel()
