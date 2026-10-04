@@ -4,6 +4,8 @@
 
 #include <Jolt/RegisterTypes.h>
 #include <Jolt/Core/Factory.h>
+#include <Jolt/Physics/Collision/Shape/SphereShape.h>
+#include <Jolt/Physics/Collision/Shape/BoxShape.h>
 
 namespace cm
 {
@@ -117,6 +119,34 @@ namespace cm
     JPH::PhysicsSystem& PhysicsService::GetPhysicsSystem()
     {
         return *m_PhysicsSystem;
+    }
+
+    JPH::RefConst<JPH::Shape> PhysicsService::CreateSphereShape(float radius)
+    {
+        JPH::SphereShapeSettings settings(radius);
+        JPH::ShapeSettings::ShapeResult result = settings.Create();
+        if (result.HasError())
+        {
+            m_LoggerService.Error("Sphere shape with radius {} could not be created. Error was: {}.", radius,
+                                  result.GetError().c_str());
+            return nullptr;
+        }
+
+        return result.Get();
+    }
+
+    JPH::RefConst<JPH::Shape> PhysicsService::CreateBoxShape(const glm::vec3& halfExtents)
+    {
+        JPH::BoxShapeSettings settings(JPH::Vec3(halfExtents.x, halfExtents.y, halfExtents.z));
+        JPH::ShapeSettings::ShapeResult result = settings.Create();
+        if (result.HasError())
+        {
+            m_LoggerService.Error("Box shape with half extents ({}, {}, {}) could not be created. Error was: {}.",
+                                  halfExtents.x, halfExtents.y, halfExtents.z, result.GetError().c_str());
+            return nullptr;
+        }
+
+        return result.Get();
     }
 
 }  // namespace cm

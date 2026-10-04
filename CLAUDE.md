@@ -54,6 +54,8 @@ Code is split into `Include/` and `Source/`, each mirrored by subdirectory: `Cor
 - `BroadPhaseLayerInterface` maps object layers to broad-phase layers 1:1.
 - `ObjectLayerPairFilter`/`ObjectVsBroadPhaseLayerFilter` implement the same trivial collision matrix at both levels: `NonMoving` only collides with `Moving`; `Moving` collides with everything. Adding a new layer means updating both filters and both enums together.
 
+`PhysicsService` also has a scene-agnostic shape API: `CreateSphereShape(radius)` and `CreateBoxShape(halfExtents)` build shapes through Jolt's `ShapeSettings::Create()` and return a `JPH::RefConst<JPH::Shape>`, or `nullptr` after logging Jolt's error (e.g. a box half extent below the 0.05 convex radius). Shapes are ref-counted: a body holds its own reference, so the caller doesn't need to keep them.
+
 `BodyActivationListener` and `ContactListener` are registered on the `JPH::PhysicsSystem` but every callback is currently a stub (no-op or an unconditional accept) — this is where marble/machine gameplay logic (e.g. detecting a marble reaching its objective, or a machine's trigger volume) will eventually hook in.
 
 `PhysicsDebugRenderer : JPH::DebugRendererSimple` bridges Jolt's debug draw calls to `gce::DebugDrawService`, converting Jolt's `RVec3`/`Color` into `glm::dvec3`/`glm::vec4` per call. `DrawText3D` is not implemented yet. It needs the live camera position (`SetCameraPos`, called every frame) for Jolt's LOD-based debug draw culling.

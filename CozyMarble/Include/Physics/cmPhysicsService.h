@@ -6,6 +6,7 @@
 #include <Jolt/Core/TempAllocator.h>
 #include <Jolt/Core/JobSystemThreadPool.h>
 #include <Jolt/Physics/PhysicsSystem.h>
+#include <Jolt/Physics/Collision/Shape/Shape.h>
 
 #include <Core/gceServices.h>
 
@@ -30,6 +31,9 @@ namespace cm
             void DebugDraw(const glm::dvec3& cameraPosition);
             void Step(double deltaTimeInSeconds);
             JPH::PhysicsSystem& GetPhysicsSystem();
+
+            JPH::RefConst<JPH::Shape> CreateSphereShape(float radius);
+            JPH::RefConst<JPH::Shape> CreateBoxShape(const glm::vec3& halfExtents);
 
         private:
             gce::LoggerService& m_LoggerService;
