@@ -11,15 +11,17 @@ are built from them when entering `Running` and destroyed when leaving it, so th
 current `SceneSystem` stopgap already works this way, which is why the `Idle` physics debug draw shows nothing.*
 
 - [ ] **1.1** Split authored data from runtime state.
-    - `RigidbodyComponent` (authored, serialized): shape, size, motion type (static / kinematic / dynamic), sensor
-      flag, friction, restitution, mass.
-        - Shapes: sphere for marbles, box for static geometry. Mesh shapes for level geometry can come later.
+    - [x] Shape components (authored, serialized): `SphereShapeComponent` (marbles), `BoxShapeComponent` (static
+      geometry). Geometry only. Mesh shapes for level geometry can come later.
+    - [x] `RigidbodyComponent` (authored, serialized): motion type (`cm::MotionType`: static / kinematic / dynamic),
+      friction, restitution, mass (dynamic only). A body is a rigidbody plus exactly one shape component.
         - Derive the object layer from the motion type instead of storing it (static → `NonMoving`, otherwise
           `Moving`), so it can't be set wrong.
+        - No sensor flag: sensors will come from gameplay components (objective, machine trigger, kill zone) whose
+          presence sets `mIsSensor` at body creation, since friction/restitution/mass mean nothing on a sensor.
     - `PhysicsBodyComponent` (runtime only, never serialized): holds only the `JPH::BodyID`.
         - Saved scenes and play-mode snapshots then never contain body IDs from an old run.
-    - Add the `RigidbodyComponent` serializer to `CozyMarbleSystem::SetSceneSerializer()`, next to the
-      sphere/box shape serializers already installed there via `SceneService::SetSceneSerializer`.
+    - [x] `RigidbodyComponent` serializer in `CozyMarbleSystem::SetSceneSerializer()`.
 
 - [ ] **1.2** Edit rigidbodies in the editor, without engine changes for now.
     - The engine's inspector can't show client components. Stopgap: an `Idle`-only CozyMarble ImGui panel that finds

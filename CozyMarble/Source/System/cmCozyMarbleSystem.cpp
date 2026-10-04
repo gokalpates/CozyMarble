@@ -8,6 +8,7 @@
 
 #include "Scene/Component/cmSphereShapeComponent.h"
 #include "Scene/Component/cmBoxShapeComponent.h"
+#include "Scene/Component/cmRigidbodyComponent.h"
 #include "System/Scene/cmSceneSystem.h"
 
 namespace cm
@@ -86,6 +87,33 @@ namespace cm
                                              halfExtentsJson[2].get<float>());
 
                 registry.emplace<BoxShapeComponent>(entity, halfExtents);
+            }};
+
+        componentSerializers["RigidbodyComponent"] = {
+            [](const entt::registry& registry, entt::entity entity) -> bool
+            { return registry.any_of<RigidbodyComponent>(entity); },
+
+            [](const entt::registry& registry, entt::entity entity, nlohmann::json& json)
+            {
+                const auto& rigidbodyComponent = registry.get<RigidbodyComponent>(entity);
+
+                json["MotionType"] = MotionTypeToString(rigidbodyComponent.m_MotionType);
+                json["Friction"] = rigidbodyComponent.m_Friction;
+                json["Restitution"] = rigidbodyComponent.m_Restitution;
+                json["Mass"] = rigidbodyComponent.m_Mass;
+            },
+
+            [](const nlohmann::json& json) -> bool { return json.contains("RigidbodyComponent"); },
+
+            [](entt::registry& registry, entt::entity entity, const nlohmann::json& json)
+            {
+                const auto& rigidbodyComponentJson = json["RigidbodyComponent"];
+
+                auto motionType = MotionTypeFromString(rigidbodyComponentJson["MotionType"].get<std::string>()).value();
+
+                registry.emplace<RigidbodyComponent>(entity, motionType, rigidbodyComponentJson["Friction"].get<float>(),
+                                                     rigidbodyComponentJson["Restitution"].get<float>(),
+                                                     rigidbodyComponentJson["Mass"].get<float>());
             }};
 
         // SceneSerializer's constructor registers the engine's default component serializers first, then adds these.
