@@ -18,8 +18,8 @@ current `SceneSystem` stopgap already works this way, which is why the `Idle` ph
           `Moving`), so it can't be set wrong.
     - `PhysicsBodyComponent` (runtime only, never serialized): holds only the `JPH::BodyID`.
         - Saved scenes and play-mode snapshots then never contain body IDs from an old run.
-    - Register the `RigidbodyComponent` serializer via `SceneService::SetSceneSerializer` in the `CozyMarble`
-      constructor, before any scene loads. Nothing calls it today.
+    - Add the `RigidbodyComponent` serializer to `CozyMarbleSystem::SetSceneSerializer()`, next to the
+      sphere/box shape serializers already installed there via `SceneService::SetSceneSerializer`.
 
 - [ ] **1.2** Edit rigidbodies in the editor, without engine changes for now.
     - The engine's inspector can't show client components. Stopgap: an `Idle`-only CozyMarble ImGui panel that finds
