@@ -75,6 +75,8 @@ void ConfigureCoreServices(gce::ServiceConfiguration& configuration)
 {
     configuration.m_CoreServiceCommandLineParsing = true;
     configuration.m_WindowTitle = "Cozy Marble";
+    configuration.m_WindowWidth = 2560;
+    configuration.m_WindowHeight = 1440;
 }
 
 std::unique_ptr<gce::Application> CreateClientApplication(gce::Services& services)
