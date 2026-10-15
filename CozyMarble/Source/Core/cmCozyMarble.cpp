@@ -1,6 +1,6 @@
 #include <Core/gceEntryPoint.h>
 
-#include <Rendering/gceDefaultRenderer.h>
+#include <System/Rendering/gceDefaultRenderSystem.h>
 #include <System/Editor/gceEditorHierarchyPanel.h>
 #include <System/Editor/gceEditorComponentInspectorPanel.h>
 #include <System/Editor/gceEditorCameraSystem.h>
@@ -43,27 +43,30 @@ namespace cm
                 constexpr auto runInRunning = gce::SimulationState::Running;
                 constexpr auto runInBoth = gce::SimulationState::Idle | gce::SimulationState::Running;
 
-                AddSystem(std::make_unique<gce::DefaultResourceLoaderSystem>(m_CoreServices), runInBoth);
-                AddSystem(std::make_unique<gce::SimulationControllerSystem>(m_CoreServices), runInBoth);
+                AddApplicationSystem(std::make_unique<gce::DefaultResourceLoaderSystem>(m_CoreServices), runInBoth);
+                AddApplicationSystem(std::make_unique<gce::SimulationControllerSystem>(m_CoreServices), runInBoth);
 
-                AddSystem(std::make_unique<gce::EditorDockSpace>(), runInIdle);
-                AddSystem(std::make_unique<gce::EditorMainMenuBar>(m_CoreServices), runInIdle);
-                AddSystem(std::make_unique<gce::EditorCameraSystem>(m_CoreServices), runInIdle);
-                AddSystem(std::make_unique<gce::EditorHierarchyPanel>(m_CoreServices), runInIdle);
-                AddSystem(std::make_unique<gce::EditorComponentInspectorPanel>(m_CoreServices), runInIdle);
-                AddSystem(std::make_unique<gce::EditorMousePicking>(m_CoreServices), runInIdle);
-                AddSystem(std::make_unique<gce::EditorGizmo>(m_CoreServices), runInIdle);
-                AddSystem(std::make_unique<gce::EditorStatisticsPanel>(m_CoreServices), runInIdle);
-                AddSystem(std::make_unique<gce::EditorDemoWindow>(), runInIdle);
+                AddApplicationSystem(std::make_unique<gce::EditorDockSpace>(), runInIdle);
+                AddApplicationSystem(std::make_unique<gce::EditorMainMenuBar>(m_CoreServices), runInIdle);
+                AddApplicationSystem(std::make_unique<gce::EditorCameraSystem>(m_CoreServices), runInIdle);
+                AddApplicationSystem(std::make_unique<gce::EditorHierarchyPanel>(m_CoreServices), runInIdle);
+                AddApplicationSystem(std::make_unique<gce::EditorComponentInspectorPanel>(m_CoreServices), runInIdle);
+                AddApplicationSystem(std::make_unique<gce::EditorMousePicking>(m_CoreServices), runInIdle);
+                AddApplicationSystem(std::make_unique<gce::EditorGizmo>(m_CoreServices), runInIdle);
+                AddApplicationSystem(std::make_unique<gce::EditorStatisticsPanel>(m_CoreServices), runInIdle);
+                AddApplicationSystem(std::make_unique<gce::EditorDemoWindow>(), runInIdle);
 
-                AddSystem(std::make_unique<CozyMarbleSystem>(m_CoreServices, m_GameServices), runInBoth);
+                AddApplicationSystem(std::make_unique<CozyMarbleSystem>(m_CoreServices, m_GameServices), runInBoth);
 
-                AddSystem(std::make_unique<EditorGameComponentInspectorPanel>(m_CoreServices, m_GameServices), runInIdle);
-                AddSystem(std::make_unique<PhysicsSystem>(m_CoreServices, m_GameServices), runInBoth);
+                AddApplicationSystem(std::make_unique<EditorGameComponentInspectorPanel>(m_CoreServices, m_GameServices),
+                                     runInIdle);
+                AddApplicationSystem(std::make_unique<PhysicsSystem>(m_CoreServices, m_GameServices), runInBoth);
 
-                AddSystem(std::make_unique<gce::TransformSystem>(m_CoreServices), runInBoth);
-                AddSystem(std::make_unique<gce::ViewRelativeTransformSystem>(m_CoreServices), runInBoth);
-                AddSystem(std::make_unique<gce::SimulationExitSystem>(m_CoreServices), runInRunning);
+                AddApplicationSystem(std::make_unique<gce::TransformSystem>(m_CoreServices), runInBoth);
+                AddApplicationSystem(std::make_unique<gce::ViewRelativeTransformSystem>(m_CoreServices), runInBoth);
+                AddApplicationSystem(std::make_unique<gce::SimulationExitSystem>(m_CoreServices), runInRunning);
+
+                SetRenderSystem(std::make_unique<gce::DefaultRenderSystem>(m_CoreServices));
             }
 
         private:

@@ -117,14 +117,14 @@ Then skip to step 6.
 ## 5b. Application systems (`<Dir>` is `System`) - add to `CozyMarble/Source/Core/cmCozyMarble.cpp`
 
 - Add `#include "<Dir>/cm<Name>.h"` with the other `"System/..."` includes (after `#include "Core/cmGameServices.h"`).
-- Add an `AddSystem` call in `ComposeApplication()`:
+- Add an `AddApplicationSystem` call in `ComposeApplication()`:
   ```cpp
-  AddSystem(std::make_unique<<Name>>(m_CoreServices), runInXxx);
+  AddApplicationSystem(std::make_unique<<Name>>(m_CoreServices), runInXxx);
   // or, with game services:
-  AddSystem(std::make_unique<<Name>>(m_CoreServices, m_GameServices), runInXxx);
+  AddApplicationSystem(std::make_unique<<Name>>(m_CoreServices, m_GameServices), runInXxx);
   ```
 
-**Order matters** - systems update in the order they're added. Default placement: in the gameplay block, right after `PhysicsSystem` and before `gce::TransformSystem`, so the new system's changes to transforms are picked up the same frame. Never put it before `DefaultResourceLoaderSystem`/`SimulationControllerSystem`, and never after `gce::SimulationExitSystem`. If the system's purpose suggests a different spot (e.g. editor panel -> with the editor systems; needs final world transforms -> after `ViewRelativeTransformSystem`), place it there and say why.
+**Order matters** - systems update in the order they're added. Default placement: in the gameplay block, right after `PhysicsSystem` and before `gce::TransformSystem`, so the new system's changes to transforms are picked up the same frame. Never put it before `DefaultResourceLoaderSystem`/`SimulationControllerSystem`, and never after `gce::SimulationExitSystem` (the `SetRenderSystem` call stays last). If the system's purpose suggests a different spot (e.g. editor panel -> with the editor systems; needs final world transforms -> after `ViewRelativeTransformSystem`), place it there and say why.
 
 ## 6. Finish
 
