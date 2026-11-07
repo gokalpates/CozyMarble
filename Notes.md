@@ -44,7 +44,7 @@ current `SceneSystem` stopgap already works this way, which is why the `Idle` ph
         - Used instead of `on_construct`, which can fire before the entity's `TransformComponent` is deserialized.
     - Removal: connect `on_destroy<PhysicsBodyComponent>` to remove and destroy the body.
     - On leaving `Running` or an active-scene change: destroy every body and disconnect the signal. Detect both in
-      `Update()`. Don't call `SimulationStateService::BindHooks` (see 4.6).
+      `Update()`. Don't call `SimulationStateService::SetStateSwitchHooks` (see 4.6).
     - Store the entity in `BodyCreationSettings::mUserData`. Contact events only give you bodies.
     - Rigidbodies only on root entities: Jolt works in world space and `TransformComponent` stores local values; on
       root entities the two are the same. Children are fine (a visual mesh under the marble follows through
@@ -174,10 +174,10 @@ current `SceneSystem` stopgap already works this way, which is why the `Idle` ph
     - Where: `Feature/Camera/EditorCamera.cpp`
     - Compiles only through a transitive include. Fix: add the include.
 
-- [ ] **4.6** `SimulationStateService::BindHooks` only supports one subscriber.
+- [ ] **4.6** `SimulationStateService::SetStateSwitchHooks` only supports one subscriber.
     - Where: `Core/gceSimulationStateService.h`
     - It stores a single `std::function` per hook, and `SimulationControllerSystem` already binds it. Any other
-      system that calls `BindHooks` silently replaces the controller's hooks, and scene systems then stop
+      system that calls `SetStateSwitchHooks` silently replaces the controller's hooks, and scene systems then stop
       being initialized or shut down on play/stop.
     - Fix: keep a list of hook pairs (or return a handle to unbind). Until then, other systems must detect state
       changes themselves in `Update()`.
