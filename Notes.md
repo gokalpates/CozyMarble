@@ -43,6 +43,11 @@ current `SceneSystem` stopgap already works this way, which is why the `Idle` ph
           edits mid-play (remove `PhysicsBodyComponent` → rebuilt next frame).
         - Used instead of `on_construct`, which can fire before the entity's `TransformComponent` is deserialized.
     - Removal: connect `on_destroy<PhysicsBodyComponent>` to remove and destroy the body.
+        - Now urgent: the play-mode snapshot restore (4.7) clears the registry on Stop, which drops every
+          `PhysicsBodyComponent` but leaves its Jolt body in the world. `CreateBodies()` then builds new ones, so each
+          Play/Stop cycle adds a set of orphaned bodies (and orphaned dynamic ones simulate on the next Play).
+          `registry.clear()` fires `on_destroy`, so this listener fixes it. Connect/disconnect it per scene from
+          `PhysicsSystem::AddSceneSwitchHooks` (`SceneService::AddSceneSwitchHooks`).
     - On leaving `Running` or an active-scene change: destroy every body and disconnect the signal. Detect both in
       `Update()`. Don't call `SimulationStateService::SetStateSwitchHooks` (see 4.6).
     - Store the entity in `BodyCreationSettings::mUserData`. Contact events only give you bodies.
@@ -107,7 +112,7 @@ current `SceneSystem` stopgap already works this way, which is why the `Idle` ph
     - A box's half extents must be at least its convex radius (`cDefaultConvexRadius`, 0.05), or creation fails with
       "Invalid convex radius". Build shapes with `BoxShapeSettings::Create()` and log the returned error.
 
-- [ ] **1.8** Snapshot the scene when entering play mode (engine change, see 4.7).
+- [x] **1.8** Snapshot the scene when entering play mode (engine change, see 4.7).
     - Once physics writes transforms, pressing Stop leaves objects where physics put them, and a spawned marble stays
       in the editor scene. Both get saved to disk.
     - Do this right after 1.4, when the problem first shows up.
@@ -182,14 +187,13 @@ current `SceneSystem` stopgap already works this way, which is why the `Idle` ph
     - Fix: keep a list of hook pairs (or return a handle to unbind). Until then, other systems must detect state
       changes themselves in `Update()`.
 
-- [ ] **4.7** Play mode changes the editor scene permanently.
+- [x] **4.7** Play mode changes the editor scene permanently.
     - Where: `System/Common/gceSimulationControllerSystem.cpp` (`SaveContext` / `RestoreContext`)
-    - Entering `Running` saves only the active camera. Everything that scene systems change during play
-      (transforms moved by physics, spawned or destroyed entities) is still there after returning to `Idle`, and
-      gets written out if the scene is saved.
-    - Fix: in `SaveContext`, serialize the active scene into an in-memory `TextFile` using `SceneService`'s serializer
-      (so client component serializers are included). In `RestoreContext`, `Clear()` the scene and deserialize the
-      snapshot. Expose this as a `SceneService` API so clients can reuse it (e.g. CozyMarble's in-game Reset).
+    - Fixed: `SaveContext` snapshots every scene into an in-memory `TextFile` through
+      `SceneService::GetSceneSerializer()`. `RestoreContext` cancels any pending scene switch, switches back to the
+      pre-play scene, deserializes each snapshot (`Deserialize` clears the scene first), destroys scenes created
+      during play, and reloads scene resources. CozyMarble's in-game Reset can reuse the serializer the same way.
+    - Contract: the game must not destroy a scene that existed before Play; restore assumes they all still exist.
 
 - [ ] **4.8** `EditorCamera::SetCameraDirection` is overwritten by the next mouse move.
     - Where: `Feature/Camera/EditorCamera.cpp` (`SetCameraDirection`, `HandleMouseInputs`)
