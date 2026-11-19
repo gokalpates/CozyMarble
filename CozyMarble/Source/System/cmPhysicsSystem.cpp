@@ -67,10 +67,28 @@ namespace cm
 
     void PhysicsSystem::AddSceneSwitchHooks()
     {
-        auto onSceneEnter = [this](const std::string& sceneID) { m_LoggerService.Info("Entering {}", sceneID); };
-        auto onSceneExit = [this](const std::string& sceneID) { m_LoggerService.Info("Exiting {}", sceneID); };
+        auto onSceneEnter = [this](const std::string& sceneID) { ConnectPhysicsBodyDestroyedListener(); };
+        auto onSceneExit = [this](const std::string& sceneID) { DisconnectPhysicsBodyDestroyedListener(); };
 
         m_SceneService.AddSceneSwitchHooks(onSceneEnter, onSceneExit);
+    }
+
+    void PhysicsSystem::ConnectPhysicsBodyDestroyedListener()
+    {
+        auto& registry = m_SceneService.GetActiveScene().GetRegistry();
+        registry.on_destroy<PhysicsBodyComponent>().connect<&PhysicsSystem::OnPhysicsBodyDestroyed>(this);
+    }
+
+    void PhysicsSystem::DisconnectPhysicsBodyDestroyedListener()
+    {
+        auto& registry = m_SceneService.GetActiveScene().GetRegistry();
+        registry.on_destroy<PhysicsBodyComponent>().disconnect<&PhysicsSystem::OnPhysicsBodyDestroyed>(this);
+    }
+
+    void PhysicsSystem::OnPhysicsBodyDestroyed(entt::registry& registry, entt::entity entity)
+    {
+        const auto& physicsBodyComponent = registry.get<PhysicsBodyComponent>(entity);
+        m_PhysicsService.DestroyBody(physicsBodyComponent.m_BodyId);
     }
 
     void PhysicsSystem::CreateBodies()

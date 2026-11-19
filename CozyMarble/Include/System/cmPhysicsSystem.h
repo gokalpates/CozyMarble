@@ -20,7 +20,12 @@ namespace cm
 
         private:
             void InitializeDrawSettings();
+
             void AddSceneSwitchHooks();
+            void ConnectPhysicsBodyDestroyedListener();
+            void DisconnectPhysicsBodyDestroyedListener();
+            void OnPhysicsBodyDestroyed(entt::registry& registry, entt::entity entity);
+
             void CreateBodies();
             void DrawBodies();
             void RenderPhysicsSettingsPanel();
