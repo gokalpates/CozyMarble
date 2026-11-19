@@ -19,9 +19,10 @@ namespace cm
             void Shutdown() override;
 
         private:
+            void InitializeDrawSettings();
+            void AddSceneSwitchHooks();
             void CreateBodies();
             void DrawBodies();
-            void InitializeDrawSettings();
             void RenderPhysicsSettingsPanel();
             void UpdatePhysics();
             void UpdateTransforms();

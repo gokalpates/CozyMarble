@@ -33,6 +33,7 @@ namespace cm
     void PhysicsSystem::Initialize()
     {
         InitializeDrawSettings();
+        AddSceneSwitchHooks();
     }
 
     void PhysicsSystem::Update()
@@ -55,6 +56,21 @@ namespace cm
 
     void PhysicsSystem::Shutdown()
     {
+    }
+
+    void PhysicsSystem::InitializeDrawSettings()
+    {
+        m_DrawSettings.mDrawShape = false;
+        m_DrawSettings.mDrawShapeWireframe = true;
+        m_DrawSettings.mDrawShapeColor = JPH::BodyManager::EShapeColor::InstanceColor;
+    }
+
+    void PhysicsSystem::AddSceneSwitchHooks()
+    {
+        auto onSceneEnter = [this](const std::string& sceneID) { m_LoggerService.Info("Entering {}", sceneID); };
+        auto onSceneExit = [this](const std::string& sceneID) { m_LoggerService.Info("Exiting {}", sceneID); };
+
+        m_SceneService.AddSceneSwitchHooks(onSceneEnter, onSceneExit);
     }
 
     void PhysicsSystem::CreateBodies()
@@ -136,13 +152,6 @@ namespace cm
     {
         auto* activeCamera = m_CameraService.GetActiveCamera();
         m_PhysicsService.DebugDraw(m_DrawSettings, activeCamera->GetCameraPosition());
-    }
-
-    void PhysicsSystem::InitializeDrawSettings()
-    {
-        m_DrawSettings.mDrawShape = false;
-        m_DrawSettings.mDrawShapeWireframe = true;
-        m_DrawSettings.mDrawShapeColor = JPH::BodyManager::EShapeColor::InstanceColor;
     }
 
     void PhysicsSystem::RenderPhysicsSettingsPanel()
