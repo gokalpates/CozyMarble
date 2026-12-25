@@ -78,10 +78,11 @@ namespace cm
 
 void ConfigureCoreServices(gce::ServiceConfiguration& configuration)
 {
-    configuration.m_CoreServiceCommandLineParsing = true;
+    configuration.m_CoreServiceCommandLineParsing = false;
     configuration.m_WindowTitle = "Cozy Marble";
-    configuration.m_WindowWidth = 2560;
-    configuration.m_WindowHeight = 1440;
+    configuration.m_ProjectDirectory = std::filesystem::weakly_canonical(std::filesystem::current_path() / "../../../../CozyMarble/Resource");
+    configuration.m_WindowWidth = 1920;
+    configuration.m_WindowHeight = 1080;
 }
 
 std::unique_ptr<gce::Application> CreateClientApplication(gce::Services& services)
